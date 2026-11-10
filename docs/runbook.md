@@ -41,7 +41,7 @@ lipo -info .build/apple/Products/Release/jlugate-probe
 | 看什么 | 期望 | 不对的话 |
 |---|---|---|
 | 有线口的 MAC | 与学校平台登记的一致 | 换卡/换口后要重新登记 |
-| `ConfigMethod` | `Manual` | 是 DHCP 就必须先改手动，否则认证必失败 |
+| `ConfigMethod` | `Manual` | 是 DHCP 就会报 `dhcpAssigned`（E08），得先改手动 |
 | 路由出口 | 物理口（`en7` 之类） | 是 `utunN` → 代理接管了校园网段 |
 | 默认网关 | 你档案里那个 | 不一致说明网络参数抄错了 |
 
