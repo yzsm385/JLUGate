@@ -11,6 +11,8 @@ actor UpdateChecker {
         let name: String
         let pageURL: URL?
         let assetURL: URL?
+        /// 安装包的 SHA-256（来自 Release 里附带的 SHA256SUMS.txt；拿不到就是 nil）
+        let assetSHA256: String?
         let body: String
     }
 
@@ -44,11 +46,19 @@ actor UpdateChecker {
                 return ReleaseAssetPicker.Asset(name: name, url: url)
             }
             let zip = ReleaseAssetPicker.pick(from: assets, wantsCompat: wantsCompatAsset)
+            // 清单是可选增强：拿不到就不校验，绝不能让"没有清单"变成"不能更新"。
+            var checksum: String?
+            if let zip,
+               let sums = assets.first(where: { $0.name.caseInsensitiveCompare("SHA256SUMS.txt")
+                                               == .orderedSame }) {
+                checksum = await fetchChecksum(from: sums.url, for: zip.name)
+            }
             let release = Release(
                 tag: tag,
                 name: json["name"] as? String ?? tag,
                 pageURL: (json["html_url"] as? String).flatMap(URL.init(string:)),
                 assetURL: zip?.url,
+                assetSHA256: checksum,
                 body: json["body"] as? String ?? "")
             cached = (Date(), release)
             return release
@@ -60,5 +70,16 @@ actor UpdateChecker {
 
     static func isNewer(_ candidate: String, than current: String) -> Bool {
         UpdateVersion.isNewer(candidate, than: current)
+    }
+
+    /// 从 `SHA256SUMS.txt` 里挑出指定文件名的那一行（解析逻辑在 Core 里，可测）。
+    private func fetchChecksum(from url: URL, for name: String) async -> String? {
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 8
+        request.setValue("JLU-Gate/1.0", forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return ChecksumManifest.checksum(for: name, in: text)
     }
 }

@@ -245,8 +245,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateIcon(model: AppModel) {
         guard let button = statusItem?.button else { return }
         // 图标按用户要求保持原样：在线 = 圆圈+闪电，其余用状态盾牌/圆圈。
+        // 例外：会话还在、出口已经不通时必须换图标——菜单栏那一眼是用户唯一的
+        // 判断依据，继续挂闪电等于告诉用户"网是好的"，而实际什么都打不开。
         let name: String
-        if model.state.isOnline {
+        if model.statusPhase == .sessionOnly {
+            name = "exclamationmark.triangle.fill"
+        } else if model.state.isOnline {
             name = "bolt.horizontal.circle.fill"
         } else if model.state.isBusy {
             name = "circle.dotted"

@@ -15,10 +15,14 @@ final class ActivityKeeper {
 
     /// 在线期间：既不 App Nap，也不让系统"待机"睡过去。
     /// 网关一断保活就判离线，睡眠期间发不出包，所以宁愿占着这条断言。
+    ///
+    /// `.latencyCritical` 是这里的关键：只写 `.userInitiated` 时，真机上仍出现过
+    /// 「在线巡检 25 秒一轮，实际 10 分钟只跑了几轮」——定时器被系统合并推迟，
+    /// 保活和探针一起变稀，于是"看着在线、其实早就断了"。
     func begin(reason: String = Copy.t("N11")) {
         guard token == nil else { return }
         token = ProcessInfo.processInfo.beginActivity(
-            options: [.userInitiated, .idleSystemSleepDisabled],
+            options: [.userInitiated, .idleSystemSleepDisabled, .latencyCritical],
             reason: reason)
     }
 

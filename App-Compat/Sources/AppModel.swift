@@ -53,7 +53,7 @@ final class AppModel {
         case idle
         case checking
         case upToDate
-        case available(tag: String, name: String, page: URL?, asset: URL?)
+        case available(tag: String, name: String, page: URL?, asset: URL?, sha256: String?)
         case failed(String)
     }
     var updateStatus: UpdateStatus = .idle
@@ -64,7 +64,7 @@ final class AppModel {
     /// 正在下载/解压/准备替换（这时别再点「更新」）
     var updateInstalling = false
 
-    func installAvailableUpdate(page: URL?, asset: URL?) {
+    func installAvailableUpdate(page: URL?, asset: URL?, sha256: String? = nil) {
         guard let asset else {
             if let page { NSWorkspace.shared.open(page) }
             updateInstallMessage = "这个版本没有可用的安装包，已打开下载页"
@@ -72,7 +72,7 @@ final class AppModel {
         }
         updateInstalling = true
         updateInstallMessage = "开始下载…"
-        UpdateInstaller.install(from: asset) { message in
+        UpdateInstaller.install(from: asset, expectedSHA256: sha256) { message in
             Task { @MainActor in self.updateInstallMessage = message }
         } onFailure: { message in
             Task { @MainActor in
@@ -89,8 +89,8 @@ final class AppModel {
 
     /// 面板上那个「更新」：一步到位——查最新 → 有新版就下载替换，没新版就直说。
     func updateNow() {
-        if case .available(_, _, let page, let asset) = updateStatus {
-            installAvailableUpdate(page: page, asset: asset)
+        if case .available(_, _, let page, let asset, let sha) = updateStatus {
+            installAvailableUpdate(page: page, asset: asset, sha256: sha)
             return
         }
         guard updateStatus != .checking else { return }
@@ -104,8 +104,10 @@ final class AppModel {
             }
             if UpdateVersion.isNewer(release.tag, than: BuildInfo.version) {
                 updateStatus = .available(tag: release.tag, name: release.name,
-                                          page: release.pageURL, asset: release.assetURL)
-                installAvailableUpdate(page: release.pageURL, asset: release.assetURL)
+                                          page: release.pageURL, asset: release.assetURL,
+                                          sha256: release.assetSHA256)
+                installAvailableUpdate(page: release.pageURL, asset: release.assetURL,
+                                       sha256: release.assetSHA256)
             } else {
                 updateStatus = .upToDate
                 updateInstallMessage = "已经是最新版本（v\(BuildInfo.version)）"
@@ -124,7 +126,8 @@ final class AppModel {
             }
             if UpdateVersion.isNewer(release.tag, than: BuildInfo.version) {
                 updateStatus = .available(tag: release.tag, name: release.name,
-                                          page: release.pageURL, asset: release.assetURL)
+                                          page: release.pageURL, asset: release.assetURL,
+                                          sha256: release.assetSHA256)
             } else {
                 updateStatus = .upToDate
             }
@@ -541,6 +544,12 @@ final class AppModel {
     @ObservationIgnored private var lastForcedReauthAt: Date?
     /// 最近一次收到网关保活应答的时间（用来发现"包停了"）
     @ObservationIgnored private var lastTrafficAt: Date?
+    /// 出口层（真能上网）从什么时候开始连续不通；会话层还活着时用它决定何时强制重连。
+    /// 与巡检循环里的局部变量不同，它跨轮保留，也不会被"保活还活着"的判断重置——
+    /// 1.4.10 里正是每 4 轮重置一次 `silent`，导致"一直不通超过 10 分钟"永远等不到。
+    @ObservationIgnored private var egressDownSince: Date?
+    /// 出口层连续探测失败次数（界面据此显示"认证在、外网不通"）
+    var egressDown = false
     @ObservationIgnored private lazy var portalBrowser = WKPortalBrowser(model: self)
     @ObservationIgnored private let interfacesProvider = SystemInterfaceProvider()
     @ObservationIgnored private let activityKeeper = ActivityKeeper()
@@ -728,11 +737,15 @@ final class AppModel {
         case .discovering, .challenging, .authenticating, .reconnecting:
             return .working
         case .online:
+            // 会话层活着但出口层确实断了 → 不许显示"已连接"（真机上就是
+            // "图标绿的、网站全打不开、重连也没用"）。见 startOnlineWatch 的判定。
+            if egressDown { return .sessionOnly }
             return onlineViaOfficialClient ? .onlineViaOfficialClient : .online
         case .failed(let error):
             // 刚探测通过/刚在线过 → 不把图标打回红色（真机上出现过 灰→绿→红 乱跳）
             if StatusStickiness(lastHealthyProbeAt: lastHealthyProbeAt,
                                 lastFailedProbeAt: lastFailedProbeAt).shouldStayOnline() {
+                if egressDown { return .sessionOnly }
                 return onlineViaOfficialClient ? .onlineViaOfficialClient : .online
             }
             switch error {
@@ -757,6 +770,7 @@ final class AppModel {
         case .working: .orange
         case .waitingForNetwork, .failed: .red
         case .officialClientHoldingPort: .orange
+        case .sessionOnly: .orange
         case .idle: .secondary
         }
     }
@@ -767,6 +781,7 @@ final class AppModel {
         case .working: "arrow.triangle.2.circlepath"
         case .waitingForNetwork: "cable.connector.slash"
         case .officialClientHoldingPort: "exclamationmark.circle"
+        case .sessionOnly: "exclamationmark.triangle.fill"
         case .failed: "xmark.circle.fill"
         case .idle: "circle.dashed"
         }
@@ -1169,12 +1184,24 @@ final class AppModel {
         onlineWatchTask = Task { @MainActor [weak self] in
             var intercepted = 0
             var silent = 0
-            /// 探针从什么时候开始一直不通（成功一次就清空）：保活 A 还活着也不能无限等下去
+            /// 探针从什么时候开始一直不通（成功一次就清空）
             var silentSince: Date?
+            /// 心跳：证明巡检循环本身还在跑（否则 App Nap 会把 25s 拖成几分钟，
+            /// 真机诊断里"14:03 之后 58 分钟只有零星几行"就是这么来的）
+            var beat = 0
+            var lastBeatAt = Date()
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(25))
                 guard let self, !Task.isCancelled else { return }
                 guard self.state.isOnline else { return }
+                beat += 1
+                let now = Date()
+                let gap = Int(now.timeIntervalSince(lastBeatAt))
+                // 每轮一行，无条件写：这是判断"循环还在不在转"的唯一证据。
+                // gap 明显大于 25 就说明这一轮被系统推迟过（休眠 / App Nap / 系统卡顿）。
+                FileLogger.shared.log("在线巡检：第 \(beat) 轮，距上轮 \(gap)s"
+                                      + (gap > 60 ? "（⚠️ 明显被推迟，可能被系统挂起过）" : ""))
+                lastBeatAt = now
                 let interface = self.interfaces.first { $0.name == self.config.interfaceLock }
                     ?? self.interfaces.first(where: \.isUsableForAuthentication)
                 guard let interface else { continue }
@@ -1214,11 +1241,13 @@ final class AppModel {
                     intercepted = 0
                     silent = 0
                     silentSince = nil
+                    self.noteEgressHealthy()
                 case .offline:
                     intercepted += 1
                     silent = 0
                     FileLogger.shared.log("在线巡检：外网被门户拦下（第 \(intercepted) 次）—— \(probeReason(outcome))")
                     if intercepted >= 2 {
+                        self.noteEgressDown()
                         self.recentLog.insert("外网断了（会话已失效），正在自动重连", at: 0)
                         FileLogger.shared.log("在线巡检：连续 \(intercepted) 次被拦，重新认证")
                         self.retry()
@@ -1248,10 +1277,15 @@ final class AppModel {
                         let cooledDown = self.lastForcedReauthAt
                             .map { Date().timeIntervalSince($0) > 300 } ?? true
                         if keepAliveAlive {
+                            // 会话层活着、出口层死了：界面必须如实显示"认证在、外网不通"，
+                            // 而不是继续挂个绿勾让用户以为一切正常。
+                            self.noteEgressDown()
                             FileLogger.shared.log("在线巡检：探针不通但保活 A 仍在应答，会话还活着，不重登")
                             // 安全网：一直不通超过 10 分钟，说明「保活还在、流量就是不通」，
                             // 再等也没用，按会话失效重连一次（有 5 分钟冷却兜底）。
-                            let stuck = silentSince.map { Date().timeIntervalSince($0) } ?? 0
+                            // 这里用跨轮保留的 egressDownSince：循环里的 silent 每 4 轮清零，
+                            // 用它算时间永远到不了 10 分钟（1.4.10 的强制重连因此从未触发）。
+                            let stuck = self.egressDownSince.map { Date().timeIntervalSince($0) } ?? 0
                             if stuck > 600, cooledDown {
                                 self.lastForcedReauthAt = Date()
                                 self.recentLog.insert("外网已 \(Int(stuck / 60)) 分钟不通，强制重连一次", at: 0)
@@ -1260,17 +1294,40 @@ final class AppModel {
                                 return
                             }
                         } else if campus, cooledDown {
+                            self.noteEgressDown()
                             self.lastForcedReauthAt = Date()
                             self.recentLog.insert("外网探不到、校内可达：按会话失效自动重连", at: 0)
                             FileLogger.shared.log("在线巡检：连续 \(silent) 次探不到外网、校内可达 → 重新认证")
                             self.retry()
                             return
+                        } else {
+                            self.noteEgressDown()
                         }
                         silent = 0
                     }
                 }
             }
         }
+    }
+
+    /// 出口层恢复：清掉"外网不通"的显示与计时。
+    private func noteEgressHealthy() {
+        egressDownSince = nil
+        if egressDown {
+            egressDown = false
+            recentLog.insert("外网恢复正常", at: 0)
+        }
+    }
+
+    /// 出口层不通：记下起点，并把状态从"已连接"改成"认证在、外网不通"。
+    ///
+    /// 调用点本身已经是"连续多次失败"的判定（巡检要 4 轮、探测要 2 次），
+    /// 这里不再叠加延迟，否则用户要等两百秒才看到图标变黄。
+    private func noteEgressDown() {
+        if egressDownSince == nil { egressDownSince = Date() }
+        guard !egressDown else { return }
+        egressDown = true
+        FileLogger.shared.log("在线巡检：出口层不通，状态改为「认证在、外网不通」")
     }
 
     /// 掉线后自己重连：用户不用盯着面板点「登录」。
@@ -2019,6 +2076,8 @@ final class AppModel {
     private func diagnosticsText() -> String {
         var text = DiagnosticsReport.make(config: config, engineState: state,
                                           interfaces: interfaces,
+                                          egressDown: egressDown,
+                                          egressDownSince: egressDownSince,
                                           portalPageCapture: portalPageCaptureReport)
         if let routeGuarantee {
             text += "\n\n== 路由保障 ==\n\(routeGuarantee)"
@@ -2030,6 +2089,8 @@ final class AppModel {
         text += "当前链路：\(link?.displayName ?? "-")  Dr.Com 保活=\(link?.usesDrcomUDP == true)\n"
         text += "最后一次保活遥测：\(lastTrafficAt.map { ISO8601DateFormatter().string(from: $0) } ?? "-")\n"
         text += "上次强制重登：\(lastForcedReauthAt.map { ISO8601DateFormatter().string(from: $0) } ?? "-")\n"
+        text += "出口层：\(egressDown ? "不通" : "正常")"
+            + "  连续不通起点：\(egressDownSince.map { ISO8601DateFormatter().string(from: $0) } ?? "-")\n"
         // 实测网关给的是 600 秒租约（docs/analysis/wired-disconnect.md §2.5）：
         // 在线时长能过 600 秒 = 保活 B 的续租生效了，是判读断联有没有修好的第一指标。
         let online = Int(secondsOnline)
@@ -2164,6 +2225,9 @@ final class AppModel {
             switch next {
             case .online:
                 lastOnlineAt = Date()
+                // 新一轮会话：出口层的"不通"计时必须清零，否则刚连上就带着旧计时。
+                egressDown = false
+                egressDownSince = nil
                 // 系统弹的「捕获门户助手」在认证成功后经常赖着不走：网络已经通了，
                 // 它却还停在登录页上，用户点「完成」也关不掉。这里顺手收掉。
                 if SystemPortalPopup.dismiss() {
@@ -2183,6 +2247,9 @@ final class AppModel {
                 activityKeeper.end()
                 onlineWatchTask?.cancel()
                 onlineWatchTask = nil
+                // 会话没了，"认证在、外网不通"这一档就不成立了
+                egressDown = false
+                egressDownSince = nil
             default:
                 break
             }
@@ -2339,17 +2406,20 @@ final class AppModel {
         if case .healthy = outcome {
             probeFailStreak = 0
             lastHealthyProbeAt = Date()
+            noteEgressHealthy()
             return true
         }
         if await httpReachable() {
             probeFailStreak = 0
             lastHealthyProbeAt = Date()
+            noteEgressHealthy()
             return true
         }
         probeFailStreak += 1
         // 连续 2 次失败才记"失败时间"；一次抖动不改变结论
         if probeFailStreak >= 2 {
             lastFailedProbeAt = Date()
+            noteEgressDown()
         }
         return false
     }

@@ -9,6 +9,8 @@ enum DiagnosticsReport {
     static func make(config: AppConfig,
                      engineState: AuthState,
                      interfaces: [InterfaceSnapshot],
+                     egressDown: Bool = false,
+                     egressDownSince: Date? = nil,
                      portalPageCapture: String? = nil) -> String {
         var lines: [String] = []
         lines.append("JLU Gate 诊断信息  \(ISO8601DateFormatter().string(from: .now))")
@@ -18,6 +20,10 @@ enum DiagnosticsReport {
                      + "架构：\(architecture())")
         lines.append("")
         lines.append("状态：\(engineState.phase)")
+        // 会话层 / 出口层分开写：真机上"显示已连接但什么都打不开"时，
+        // 这两行是唯一能分清"是会话断了还是出口断了"的地方。
+        lines.append("出口层：\(egressDown ? "不通（已连续探测失败）" : "正常")"
+                     + "  不通起点：\(egressDownSince.map { ISO8601DateFormatter().string(from: $0) } ?? "-")")
         lines.append("")
         lines.append("== 连接 ==")
         lines.append("链路偏好：\(config.link)  通道：\(config.channel)"

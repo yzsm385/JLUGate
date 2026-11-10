@@ -36,11 +36,23 @@ struct StatusNarratorTests {
         #expect(story.action == Copy.t("B116"))
     }
 
+    @Test("会话在、出口不通：不谎报已连接，并给可执行动作")
+    func sessionOnly() {
+        let story = StatusNarrator.story(.sessionOnly)
+        #expect(story.title == Copy.t("B162"))
+        #expect(story.oneLiner == Copy.t("B163"))
+        #expect(story.action == Copy.t("B164"))
+        // 关键：它必须和"已连接"看起来不一样，否则用户不会去点重试
+        #expect(story.title != StatusNarrator.story(.online).title)
+        #expect(story.action != nil)
+    }
+
     @Test("每条文案都不出现内部术语")
     func noJargon() {
         let jargon = ["UDP", "socket", "bind", "端口 61440", "channel"]
         for phase: StatusPhase in [.idle, .working, .online, .onlineViaOfficialClient,
-                                   .officialClientHoldingPort, .waitingForNetwork, .failed] {
+                                   .officialClientHoldingPort, .waitingForNetwork, .failed,
+                                   .sessionOnly] {
             let story = StatusNarrator.story(phase)
             for word in jargon {
                 #expect(!story.oneLiner.contains(word), "\(phase) 文案里出现了术语 \(word)")

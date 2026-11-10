@@ -19,6 +19,12 @@ public enum StatusPhase: Sendable, Equatable {
     case failed
     /// 网卡没插 / 没地址
     case waitingForNetwork
+    /// 认证通道还在（保活有应答），但外网确实不通。
+    ///
+    /// 这一档存在的唯一原因：**不许骗人**。真机上出现过"图标绿的、显示已连接，
+    /// 但所有网站都打不开，重连也没用"——那是会话层活着、出口层已经断了。
+    /// 把它显示成"已连接"比显示成"没连上"更糟：用户不会去点重试。
+    case sessionOnly
 }
 
 public struct StatusStory: Sendable, Equatable {
@@ -61,6 +67,11 @@ public enum StatusNarrator {
             StatusStory(title: Copy.t("B114"),
                         oneLiner: Copy.t("B115"),
                         action: Copy.t("B116"))
+
+        case .sessionOnly:
+            StatusStory(title: Copy.t("B162"),
+                        oneLiner: Copy.t("B163"),
+                        action: Copy.t("B164"))
 
         case .failed:
             StatusStory(title: Copy.t("B117"),
