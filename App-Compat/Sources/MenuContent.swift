@@ -261,6 +261,16 @@ struct MenuContent: View {
 
     // MARK: 动作
 
+    private var retryButton: some View {
+        Button {
+            model.retry()
+        } label: {
+            Label(Copy.t("M19"), systemImage: "arrow.clockwise")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+    }
+
     private var actionButtons: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
@@ -294,14 +304,13 @@ struct MenuContent: View {
                     .disabled(model.config.account.isEmpty)
                 }
 
+                // egressDown：会话还在但外网不通。状态是 .online，主按钮会是「下线」，
+                // 而文案让用户「再试一次」——所以这里必须真的给出那个按钮，
+                // 否则就是"照着提示做却找不到按钮"。
                 if case .failed = model.state {
-                    Button {
-                        model.retry()
-                    } label: {
-                        Label(Copy.t("M19"), systemImage: "arrow.clockwise")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
+                    retryButton
+                } else if model.egressDown {
+                    retryButton
                 }
             }
 
