@@ -89,12 +89,13 @@ struct AuthCoordinatorTests {
                                  interfaces: [InterfaceSnapshot]? = nil,
                                  registeredMAC: String? = nil,
                                  strictMACCheck: Bool = false,
+                                 configMethod: String? = "Manual",
                                  detector: FakeLinkDetector,
                                  spy: ProviderSpy) -> AuthCoordinator {
         let provider = FakeInterfaceProvider(
             interfaces: interfaces ?? [wired],
             route: RouteInfo(destination: "10.100.61.3", gateway: "192.0.2.1", interface: "en7"),
-            configMethod: "Manual",
+            configMethod: configMethod,
             gateway: "192.0.2.1")
         let configuration = AuthCoordinator.Configuration(
             preference: preference,
@@ -207,6 +208,68 @@ struct AuthCoordinatorTests {
         }
         #expect(error == .notCampusNetwork(detail: "全部超时"))
         #expect(spy.count == 0)
+        await coordinator.stop()
+    }
+
+    @Test("DHCP 拿到的有线地址也要兜底（不要求 ConfigMethod == Manual）")
+    func bothProbesDownButWiredDHCPStillTries() async throws {
+        let spy = ProviderSpy()
+        var detector = FakeLinkDetector(drcomReachable: false)
+        detector.outcome = .unreachable(reason: "全部超时")
+        // 1.4.10 的真机诊断里 en7 明明是 Manual 却直接抛了 notCampusNetwork，
+        // 兜底到底为什么没生效一直查不出来。干脆不再拿配置方式当门槛：
+        // 只要是有线口且有地址，就值得试一次（代价只是一次 3 秒超时）。
+        let coordinator = makeCoordinator(configMethod: "DHCP", detector: detector, spy: spy)
+        await coordinator.start()
+
+        #expect(await coordinator.currentLink() == .wired)
+        #expect(spy.count == 1)
+        await coordinator.stop()
+    }
+
+    @Test("有线口没有 IPv4 → 仍然判不在校园网（没有地址连 challenge 都发不出去）")
+    func wiredWithoutAddressStillFails() async throws {
+        let spy = ProviderSpy()
+        var detector = FakeLinkDetector(drcomReachable: false)
+        detector.outcome = .unreachable(reason: "全部超时")
+        let noAddress = InterfaceSnapshot(name: "en7", index: 12, ipv4: nil,
+                                          mac: "02:00:00:00:00:01", isWireless: false, isUp: true)
+        let coordinator = makeCoordinator(interfaces: [noAddress], detector: detector, spy: spy)
+        await coordinator.start()
+
+        guard case .failed(let error) = await coordinator.currentState() else {
+            Issue.record("应为 failed，实际 \(await coordinator.currentState())")
+            return
+        }
+        #expect(error == .notCampusNetwork(detail: "全部超时"))
+        #expect(spy.count == 0)
+        await coordinator.stop()
+    }
+
+    @Test("抛错前一定留下选口与兜底判定的诊断 note")
+    func failureLeavesDiagnosticNotes() async throws {
+        let spy = ProviderSpy()
+        var detector = FakeLinkDetector(drcomReachable: false)
+        detector.outcome = .unreachable(reason: "全部超时")
+        let coordinator = makeCoordinator(interfaces: [wifi], detector: detector, spy: spy)
+        let stream = await coordinator.events()
+        let notes = Atomic<[String]>([])
+        let collector = Task {
+            for await event in stream {
+                if case .note(let text) = event { notes.withLock { $0.append(text) } }
+            }
+        }
+        await coordinator.start()
+        try await expectEventually("至少两条 note", timeout: .seconds(2)) {
+            notes.withLock { $0.count } >= 2
+        }
+        collector.cancel()
+
+        let all = notes.withLock { $0 }
+        // 选口结论必须写清楚：哪块口、有没有地址、系统认为它是手动还是 DHCP
+        #expect(all.contains { $0.contains("选口：en0") && $0.contains("配置方式") })
+        // 兜底判定必须写清楚每个条件的取值，否则事后没法解释"为什么没兜底"
+        #expect(all.contains { $0.contains("有线=false") && $0.contains("有地址=true") })
         await coordinator.stop()
     }
 

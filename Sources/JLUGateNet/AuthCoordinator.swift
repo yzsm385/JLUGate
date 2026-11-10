@@ -383,6 +383,12 @@ public actor AuthCoordinator {
             return .provider(forced, chosen)
         }
 
+        // 选口结论落日志：真机排障时，"到底选了哪块口、它有没有地址、系统认为它是
+        // 手动还是 DHCP" 这三件事决定后面走哪条分支，事后猜不出来。
+        let method = interfaces.configMethod(of: chosen.name)
+        emit(.note("选口：\(chosen.name)（IPv4 \(chosen.ipv4 ?? "无")，"
+                   + "配置方式 \(method ?? "未知")，\(chosen.isWireless ? "无线" : "有线")）"))
+
         if configuration.autoDetect {
             let reachable = await detector.probeDrcom(interface: chosen,
                                                       server: configuration.server,
@@ -404,12 +410,20 @@ public actor AuthCoordinator {
             return .provider(.jluWiFi, chosen)
         case .unreachable(let reason):
             // 两个探测都没回执：可能是代理把包截了（全局模式的 TUN / 透明代理），
-            // 也可能真不在校园网。有线 + 手动配置 + 有 IPv4 时先按 Dr.Com 试一次——
+            // 也可能真不在校园网。物理有线口 + 有 IPv4 时先按 Dr.Com 试一次——
             // 引擎的 socket 是钉在物理口上的，往往还能通；不试的话就是
             // 「全局代理下断线后怎么都连不回来」。
-            if !chosen.isWireless, chosen.ipv4Address != nil,
-               (interfaces.configMethod(of: chosen.name)?.lowercased() == "manual") {
-                emit(.note("两个探测都没回执（\(reason)）：仍按有线 Dr.Com 试一次"))
+            //
+            // 这里**不再要求 ConfigMethod == Manual**：1.4.10 的真机诊断里，
+            // 明明 en7 是 Manual 却直接抛了 notCampusNetwork，兜底没生效；
+            // 而且 DHCP 拿到的地址同样能做 Dr.Com 认证。外网探针失败只说明
+            // "出口不通"，不该连"试一次登录"的机会都不给——试错的代价只是
+            // 一次 challenge 超时（3 秒），不试的代价是用户彻底连不回来。
+            let usable = !chosen.isWireless && chosen.ipv4Address != nil
+            emit(.note("两个探测都没回执（\(reason)）："
+                       + "\(chosen.name) 有线=\(!chosen.isWireless) 有地址=\(chosen.ipv4 != nil)"
+                       + " → \(usable ? "仍按有线 Dr.Com 试一次" : "判定不在校园网")"))
+            if usable {
                 return .provider(.wired, chosen)
             }
             throw DrcomError.notCampusNetwork(detail: reason)
