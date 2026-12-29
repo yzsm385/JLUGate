@@ -2,6 +2,14 @@
 
 这里是仓库内文档的总入口。用户向内容见根目录 [README](../README.md) 与 [SECURITY](../SECURITY.md)。
 
+## Wiki 与新手教程
+
+- [GitHub Wiki 总入口](https://github.com/yzsm385/JLUGate/wiki)
+- [中文首页](wiki/Home.md) · [English Home](wiki/Home.en.md)
+- [中文侧边栏](wiki/_Sidebar.md)
+
+`docs/wiki/` 是 GitHub Wiki 的镜像：16 个主题、中英双语共 32 页，并附 14 张界面截图与图标。用户教程优先从 Wiki 阅读；更新 Wiki 后请同步这份镜像。
+
 ## 设计、协议与调研
 
 - [架构设计与重构方案（含图）](design/JLUDrCOMSwiftPlan.html)

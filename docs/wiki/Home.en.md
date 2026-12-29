@@ -1,23 +1,67 @@
 🌐 [中文](Home) · [English](Home.en)
 
-# JLU Gate Wiki
+<p align="center">
+  <img src="images/app-icon.png" width="112" alt="JLU Gate app icon">
+</p>
 
-> 📌 Documentation for the macOS menu-bar campus-network tool for Jilin University.
+<h1 align="center">JLU Gate Wiki</h1>
 
-This holds the detailed docs—the README keeps only the user-facing intro and download; **how to use, build, verify, and contribute** lives here.
+> 📌 A macOS menu-bar tool for Jilin University's campus network · user manual and developer docs
 
-## 📖 Pages
+The main panel only answers two questions: where am I now, and which button do I press next. These pages explain every button, every setting and every error message.
+
+<p align="center">
+  <a href="https://github.com/yzsm385/JLUGate/releases/latest"><b>📥 Download latest</b></a> ·
+  <a href="Install.en"><b>📦 Install</b></a> ·
+  <a href="Usage.en"><b>🚀 First connection</b></a> ·
+  <a href="FAQ.en"><b>🩺 Troubleshooting</b></a>
+</p>
+
+![JLU Gate menu-bar panel](images/panel-zh-hans.png)
+
+## Start here
+
+1. [Install & first launch](Install.en) — pick the right package, move it to Applications, handle Gatekeeper and auto-update
+2. [Usage guide](Usage.en) — from the setup wizard to every button on the main panel
+3. [Settings reference](Settings.en) — account, link, static parameters, DNS, NIC, route protection, updates, advanced zone
+4. [Campus links & My College](Campus-Links.en) — search sites, copy credentials, open college sites
+5. [GPA / admission calculator](GPA.en) — opening the web calculator from the menu bar and using it
+6. [Health Check · Details · Diagnostics](Health-Check.en) — inspect network, egress IP, proxy/DNS, export diagnostics
+7. [FAQ & troubleshooting](FAQ.en) — error messages and next steps
+8. [Screenshots](Screenshots.en) — all interface screenshots with descriptions
+
+## Feature map
+
+| Feature | Where | Details |
+|---|---|---|
+| Wired / JLU.PC / JLU.WIFI access | Main panel 「冲鸭！登录！」 | [Usage](Usage.en#first-connection) · [Features](Features.en#three-network-access) |
+| Account setup wizard | 「重新设置一下…」 | [Usage](Usage.en#first-connection) |
+| Keepalive, reconnect, sleep/wake | Automatic; shown on status card | [Features](Features.en#three-network-access) |
+| NIC & static parameters | Settings → Link / Static parameters | [Settings](Settings.en#static-network-parameters) |
+| Campus links & My College | Footer 「宝藏站点」 | [Campus Links](Campus-Links.en) |
+| Health Check | Footer 「体检」 | [Health Check](Health-Check.en) |
+| Network Details | Footer 「详情」 | [Health Check](Health-Check.en#network-details) |
+| Diagnostics export | Footer 「诊断」 | [Health Check](Health-Check.en) |
+| GPA / admission calculator | 「GPA / 推免测算」card | [GPA guide](GPA.en) |
+| Auto update | Bottom update bar | [Install](Install.en#auto-update) |
+| Launch at login | Settings → Launch at login | [Settings](Settings.en#launch-at-login) |
+
+## Developer docs
 
 | Page | Contents |
 |---|---|
-| [Features](Features.en) | Three-network access / MAC & params / JLU links / health check / proxy & routing / UI & status / update & uninstall / restraint—each in depth |
-| [Quick Start](Quick-Start.en) | `make` commands, read-only `jlugate-probe` diagnostics |
-| [Build & Run](Build.en) | New build (macOS 26) / Compat build (macOS 14): build, sign, package |
-| [Freeze Policy](Freeze-Policy.en) | Which files are frozen, why, and how to change them without breaking the rules |
-| [Real-Device Test](Real-Device-Test.en) | Full flow for verifying login and keepalive on a real campus network |
-| [Privacy & Security](Privacy.en) | Fixtures redaction, credential storage, privacy scan, release flow |
+| [Quick Start](Quick-Start.en) | `make` commands, tests, read-only `jlugate-probe` |
+| [Build & Run](Build.en) | New / Compat builds, XcodeGen, packaging, release |
+| [Freeze Policy](Freeze-Policy.en) | Frozen connection files and how to change them safely |
+| [Real-Device Test](Real-Device-Test.en) | Verifying login and keepalive on a real campus Mac |
+| [Privacy & Security](Privacy.en) | Sanitized fixtures, credentials, privacy scan, release |
+| [Contributing](Contributing.en) | Colleges, sites, probes, copy, issue template |
 
-## 🤝 Contributing
+## Links
 
-- 🎓 College directory / 🔗 Site directory / 🩺 Health-check probes / 💻 Real-device verification / ✍️ Copy—see the [contributing guide](https://github.com/yzsm385/JLUGate#参与贡献).
-- No real credentials accepted; don't paste plaintext passwords or raw captures in Issues/PRs.
+- [Source repository](https://github.com/yzsm385/JLUGate)
+- [Issues](https://github.com/yzsm385/JLUGate/issues) — read [FAQ](FAQ.en) first; sanitize logs before posting
+- [Releases](https://github.com/yzsm385/JLUGate/releases)
+- [In-repo docs index](https://github.com/yzsm385/JLUGate/blob/main/docs/README.md)
+
+> ⚠️ Never post plaintext passwords, full student IDs, real MAC addresses or raw packet captures. Diagnostics exports are redacted automatically, but double-check before sharing.
