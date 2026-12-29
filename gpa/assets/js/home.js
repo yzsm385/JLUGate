@@ -36,6 +36,8 @@
       var heroHeight = hero.offsetHeight || 800;
       hero.style.setProperty('--hero-progress', clamp01(y / (heroHeight * 0.86)).toFixed(4));
     }
+    var maxScroll = Math.max(1, root.scrollHeight - viewportHeight());
+    root.style.setProperty('--scroll-progress', clamp01(y / maxScroll).toFixed(4));
     if (nav) {
       var mode = 'light';
       var line = nav.offsetHeight + 18;
@@ -82,6 +84,66 @@
   });
   currentY = targetY;
   updateChoreography(currentY);
+
+  /* 2b · Pointer-responsive tilt / spotlight (fine pointers only) ---------- */
+  var hoverFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!reduceMotion && hoverFine) {
+    var heroStage = document.querySelector('.hero-stage');
+    if (hero && heroStage) {
+      var heroTiltFrame = null;
+      hero.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch') return;
+        var rect = hero.getBoundingClientRect();
+        var nx = clamp01((event.clientX - rect.left) / Math.max(1, rect.width)) - 0.5;
+        var ny = clamp01((event.clientY - rect.top) / Math.max(1, rect.height)) - 0.5;
+        if (heroTiltFrame) return;
+        heroTiltFrame = window.requestAnimationFrame(function () {
+          heroTiltFrame = null;
+          heroStage.style.setProperty('--hero-ry', (nx * 5).toFixed(2) + 'deg');
+          heroStage.style.setProperty('--hero-rx', (-ny * 3.5).toFixed(2) + 'deg');
+        });
+      });
+      hero.addEventListener('pointerleave', function () {
+        if (heroTiltFrame) {
+          window.cancelAnimationFrame(heroTiltFrame);
+          heroTiltFrame = null;
+        }
+        heroStage.style.setProperty('--hero-ry', '0deg');
+        heroStage.style.setProperty('--hero-rx', '0deg');
+      });
+    }
+
+    var bentoCards = Array.prototype.slice.call(document.querySelectorAll('.bento-card'));
+    bentoCards.forEach(function (card) {
+      var frame = null;
+      var nx = 0.5;
+      var ny = 0.5;
+      card.addEventListener('pointermove', function (event) {
+        if (event.pointerType === 'touch') return;
+        var rect = card.getBoundingClientRect();
+        nx = clamp01((event.clientX - rect.left) / Math.max(1, rect.width));
+        ny = clamp01((event.clientY - rect.top) / Math.max(1, rect.height));
+        if (frame) return;
+        frame = window.requestAnimationFrame(function () {
+          frame = null;
+          card.style.setProperty('--rx', ((0.5 - ny) * 4).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', ((nx - 0.5) * 5).toFixed(2) + 'deg');
+          card.style.setProperty('--mx', (nx * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (ny * 100).toFixed(1) + '%');
+        });
+      });
+      card.addEventListener('pointerleave', function () {
+        if (frame) {
+          window.cancelAnimationFrame(frame);
+          frame = null;
+        }
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+        card.style.setProperty('--mx', '50%');
+        card.style.setProperty('--my', '50%');
+      });
+    });
+  }
 
   /* 3 · Latest GitHub release → direct download links --------------------- */
   var REPO = 'yzsm385/JLUGate';
