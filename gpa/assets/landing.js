@@ -262,7 +262,7 @@
         } else {
           sessionStorage.setItem("GPA_INDEX_REFRESH", JSON.stringify(fresh));
           say("发现新版本（" + newCount + " 个方案），正在刷新…");
-          setTimeout(function () { location.href = "index.html?refresh=" + Date.now(); }, 400);
+          setTimeout(function () { location.href = "calculator.html?refresh=" + Date.now(); }, 400);
         }
       } catch (e) {
         say("读取方案库失败；file:// 下可能被浏览器拦截，直接刷新页面即可。");

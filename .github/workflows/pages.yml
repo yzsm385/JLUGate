@@ -33,7 +33,7 @@ jobs:
           set -e
           rm -rf site
           mkdir -p site
-          cp gpa/index.html gpa/software.html gpa/plan.html gpa/computer.html site/
+          cp gpa/index.html gpa/calculator.html gpa/software.html gpa/plan.html gpa/computer.html site/
           cp -R gpa/assets site/assets
           cp -R gpa/data site/data
           # 不把原始 136MB JSON / research / out 放进 Pages

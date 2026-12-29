@@ -3,94 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>吉林大学 GPA · 先选学院与专业</title>
-<meta name="description" content="吉林大学 GPA / 推免测算：先选学院，再选专业和年级，进入对应年份的培养方案课程目录（2022–2026 全收录）。">
-<link rel="stylesheet" href="assets/style.css">
+<title>JLU Gate 让吉大校园网安静地在线</title>
+<meta name="description" content="面向吉林大学校园网的 macOS 菜单栏小工具 把有线 JLU.PC 与 JLU.WIFI 收进一个入口 自动登录 保活重连 网络体检 也有常用校园站点与 GPA / 推免测算">
+<meta name="theme-color" content="#f5f5f7">
+<meta property="og:title" content="JLU Gate 让吉大校园网安静地在线">
+<meta property="og:description" content="一个把吉大校园网收进菜单栏的 macOS 小工具 三条网络 一把钥匙">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/home/icon-64.png">
+<link rel="apple-touch-icon" href="assets/home/icon-256.png">
+<link rel="stylesheet" href="assets/home/home.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-<header class="hero">
-  <div class="hero-inner">
-    <div class="brand"><span class="logo">JLU</span><span>GPA · 推免测算</span></div>
-    <h1>吉林大学 <em>GPA / 推免测算</em></h1>
-    <p class="sub">先选学院，再选专业和<b>年级</b>，然后进入对应年份的课程目录。已收录 <b>48 个学院 / 1030 个 2022–2026 级主修方案</b>；按学号自动识别入学年并记住，下次打开不用重填。</p>
-    <div class="hero-badges">
-      <span>4.0 绩点制</span>
-      <span>≤2025 分段 / 2026 连续绩点</span>
-      <span>2022–2026 全年级</span>
-      <span>逐门勾选 / 可改</span>
-    </div>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-nav" id="site-nav" data-mode="light">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top" aria-label="JLU Gate 首页">
+      <img src="assets/home/icon-64.png" width="24" height="24" alt="">
+      <span>JLU Gate</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a class="nav-link nav-optional" href="#features">功能</a>
+      <a class="nav-link" href="#gpa">GPA</a>
+      <a class="nav-link" href="#download">下载</a>
+      <a class="nav-link nav-pill" href="calculator.html">推免计算器 <span aria-hidden="true">↗</span></a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="panel picker-panel" aria-label="选择学院与专业">
-    <h2><span class="dot"></span>选择你的学院和专业</h2>
-    <div class="account-row">
-      <label>学号 / 邮箱前缀（可选，自动识别学院）
-        <input id="accountInput" placeholder="如 zhangsw2123 或 21230123" autocomplete="off">
-      </label>
-      <button class="btn" type="button" id="detectBtn">识别学院</button>
-      <button class="btn" type="button" id="manualBtn">手动选</button>
-      <button class="btn" type="button" id="refreshBtn">刷新方案库</button>
-      <button class="btn" type="button" id="importBtn">导入方案</button>
-      <input id="importFile" type="file" accept=".json,application/json" hidden>
+<main id="main">
+  <section class="hero" id="top" data-nav="light">
+    <div class="hero-copy">
+      <p class="hero-eyebrow" data-reveal>JLU Gate <span aria-hidden="true">·</span> 为 macOS 而作</p>
+      <h1 class="hero-title" data-reveal style="--reveal-delay:60ms">校园网<br><span>安静地在线</span></h1>
+      <p class="hero-lede" data-reveal style="--reveal-delay:120ms">把吉大的有线网 JLU.PC 和 JLU.WIFI 收进一个安静的菜单栏小工具<br>登录 · 保活 · 重连 · 体检 从此不必再想它</p>
+      <div class="hero-actions" data-reveal style="--reveal-delay:180ms">
+        <a class="button button-primary" data-download-main href="https://github.com/yzsm385/JLUGate/releases/latest">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 2.5v10.4m0 0 4-4m-4 4-4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下载 macOS 版
+        </a>
+        <a class="button button-secondary" href="calculator.html">打开 GPA / 推免计算器 <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="hero-meta" data-reveal style="--reveal-delay:240ms"><span class="release-badge"><span class="release-dot" aria-hidden="true"></span><span data-release-version>最新版</span></span> · macOS 26 主包与 14–15 兼容包 · <a href="#download">下载选项</a></p>
     </div>
-    <div class="account-result" id="accountResult" hidden></div>
-    <div class="picker">
-      <label>学院
-        <select id="collegeSel">
-          <option value="">请选择学院</option>
-        </select>
-      </label>
-      <label>专业
-        <select id="majorSel" disabled>
-          <option value="">先选学院</option>
-        </select>
-      </label>
-      <label>年级
-        <select id="yearSel">
-          <option value="">自动 / 最新</option>
-          <option value="2026">2026 级</option>
-          <option value="2025">2025 级</option>
-          <option value="2024">2024 级</option>
-          <option value="2023">2023 级</option>
-          <option value="2022">2022 级</option>
-        </select>
-      </label>
-      <button class="btn primary" type="button" id="goBtn" disabled>进入计算器</button>
-    </div>
-    <p class="fine" id="pickerHint">方案按「年级」匹配：选了年级取该年级（库里没有时向更早回滚），没选取最新。学号识别出的年级会记住，下次打开自动带上；4 位学号取后两位作年级（如 2124 → 2024 级）。同一学院下可能有多套方案（普通班/试验班/双学位等），按专业名称选择。</p>
-    <div class="plan-preview" id="planPreview" hidden></div>
-  </section>
 
-  <section class="quick-grid" aria-label="已有专门计算器">
-    <a class="quick" href="software.html">
-      <div class="quick-top"><span class="badge">专门版</span><span class="arrow">→</span></div>
-      <h3>软件工程</h3>
-      <p>2022 参考 / 2023-24 / 2025 推算 / 2026 真实目录；含英语 A/B/预备级、日德法俄西分流、逐门勾选、纠正报告。</p>
-    </a>
-    <a class="quick" href="computer.html">
-      <div class="quick-top"><span class="badge">专门版</span><span class="arrow">→</span></div>
-      <h3>计算机科学与技术</h3>
-      <p>2022 推免矩阵 43 门 / 102.5；2025 加国家安全教育 1 学分；2026 可用上方专业列表进入通用目录。</p>
+    <figure class="hero-showcase" data-reveal style="--reveal-delay:280ms">
+      <div class="hero-aura" aria-hidden="true"></div>
+      <div class="hero-stage">
+        <div class="hero-stage-inner">
+          <img class="hero-app-icon" src="assets/home/icon-256.png" srcset="assets/home/icon-256.png 1x, assets/home/icon-512.png 2x" width="104" height="104" alt="JLU Gate 应用图标">
+          <img class="hero-shot" src="assets/home/shot-panel.png" width="748" height="1094" alt="JLU Gate 菜单栏面板：显示连接状态、校园站点与 GPA 入口" fetchpriority="high">
+        </div>
+      </div>
+    </figure>
+    <a class="scroll-cue" href="#intro" aria-label="向下滑动，认识 JLU Gate">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </section>
 
-  <section class="panel">
-    <h2><span class="dot"></span>怎么用</h2>
-    <ol class="steps">
-      <li><b>先选学院</b>：48 个学院，按教务系统 2022–2026 级主修方案整理；也可输学号自动识别（4 位学号取后两位作年级，8 位取学院代码 + 年份）。</li>
-      <li><b>再选专业和年级</b>：年级下拉可手改并会记住；库里没有该年级时向更早年份回滚，不会拿更新的方案顶替。</li>
-      <li><b>进入计算器</b>：通用页会列出对应年级方案的课程，<b>默认不勾选</b>；勾选你实际修读/计入的课程并录入绩点，实时算 GPA。</li>
-      <li><b>进错年份可切</b>：计算器页顶有「方案年份」切换器，同专业 2022–2026 一键换；软件工程走专门版，内置 2022–2026 口径切换。</li>
-    </ol>
-    <p class="fine">2026 推免细则尚未发布；通用页只做课程目录与 GPA 计算，不替你判断“哪些课一定计入”。每门课都可勾选/取消。勾选与成绩按方案分开保存，切换年级互不覆盖。</p>
+  <section class="intro" id="intro" data-nav="light">
+    <div class="container">
+      <p class="eyebrow" data-reveal>认识 JLU Gate</p>
+      <h2 class="display" data-reveal>不用再和校园网<br>较劲</h2>
+      <p class="intro-lede" data-reveal>在吉大 上网像进一栋有三个门 却只发一张卡的大楼<br>JLU Gate 把这三扇门收进同一个菜单栏 该走哪条路 它自己判断 掉了线 它悄悄接回来</p>
+      <div class="stats-row" data-reveal>
+        <div class="stat">
+          <div class="stat-num">3</div>
+          <span class="stat-label">种接入方式 一个账号<small>有线 · JLU.PC · JLU.WIFI</small></span>
+        </div>
+        <div class="stat">
+          <div class="stat-num">10<small>s</small></div>
+          <span class="stat-label">一次保活心跳<small>掉线自动重连 不用守着</small></span>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1030<small>套</small></div>
+          <span class="stat-label">2022–2026 级培养方案<small>覆盖 48 个学院 · GPA / 推免测算</small></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapters" id="features" aria-label="JLU Gate 核心功能">
+    <article class="chapter chapter-light" data-nav="light">
+      <div class="chapter-inner">
+        <div class="chapter-copy" data-reveal>
+          <p class="eyebrow">01 / 三网接入</p>
+          <h2>三扇门<br>一把钥匙</h2>
+          <p>有线 · JLU.PC · JLU.WIFI 共用同一套账号密码<br>JLU Gate 先认出你走的是哪扇门 再决定用 Dr.Com 还是网页认证</p>
+          <ul class="checks">
+            <li>自动识别校园网与接入方式</li>
+            <li>账号只填一次 · 三网通用</li>
+            <li>按登记的 MAC 认证 · 随机 MAC 也不怕</li>
+          </ul>
+        </div>
+        <figure class="chapter-visual" data-reveal style="--reveal-delay:120ms">
+          <div class="device-frame">
+            <img src="assets/home/shot-wizard.png" width="860" height="1182" alt="JLU Gate 首次设置向导：账号与密码一步完成三网配置" loading="lazy">
+          </div>
+        </figure>
+      </div>
+    </article>
+
+    <article class="chapter chapter-dark" data-nav="dark">
+      <div class="chapter-inner">
+        <div class="chapter-copy" data-reveal>
+          <p class="eyebrow">02 / 安静地守线</p>
+          <h2>它守着<br>不用你盯着</h2>
+          <p>十秒一次心跳 掉线自己接回来<br>休眠唤醒 插拔网线 重新确认路径<br>把后台交给它 你只管用网</p>
+          <ul class="checks">
+            <li>10 秒保活 · 指数退避自动重连</li>
+            <li>插拔网线 · 合盖唤醒自动恢复</li>
+            <li>认证包走指定网卡 · 不被代理拐走</li>
+          </ul>
+        </div>
+        <figure class="chapter-visual" data-reveal style="--reveal-delay:120ms">
+          <img class="shot-free" src="assets/home/shot-main.png" width="748" height="664" alt="JLU Gate 面板显示有线链路、认证出口与登录状态" loading="lazy">
+        </figure>
+      </div>
+    </article>
+
+    <article class="chapter chapter-light" data-nav="light">
+      <div class="chapter-inner">
+        <div class="chapter-copy" data-reveal>
+          <p class="eyebrow">03 / 网络体检</p>
+          <h2>断网时<br>不再靠猜</h2>
+          <p>出口 IP · DNS · WebRTC · 代理接管 · 网关延迟<br>一层层打开看 告诉你卡在哪 下一步该做什么</p>
+          <ul class="checks">
+            <li>出口 IP 与 DNS 出口对照</li>
+            <li>WebRTC · 代理模式与路由出口检查</li>
+            <li>每个结论都给出下一步</li>
+          </ul>
+        </div>
+        <figure class="chapter-visual" data-reveal style="--reveal-delay:120ms">
+          <div class="device-frame">
+            <img src="assets/home/shot-inspect.png" width="860" height="1182" alt="JLU Gate 网络体检页：检测出口 IP、DNS、WebRTC 与代理状态" loading="lazy">
+          </div>
+        </figure>
+      </div>
+    </article>
+  </section>
+
+  <section class="bento-section" id="more" data-nav="light">
+    <div class="container">
+      <div class="bento-head" data-reveal>
+        <p class="eyebrow">还有这些</p>
+        <h2 class="display">小小一只<br>刚好够用</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-gpa" id="gpa" data-reveal>
+          <div class="bento-gpa-copy">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3"/></svg>
+            </div>
+            <h3>每一分<br>都算得明白</h3>
+            <p>GPA / 推免测算 48 个学院 1030 套 2022–2026 级主修方案<br>按学号认学院 逐门勾选 实时计算</p>
+            <a class="text-link" href="calculator.html">打开 GPA / 推免计算器 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="gpa-scorecard" aria-hidden="true">
+            <div class="gpa-score-head"><span>推免学业 GPA</span><span class="gpa-pill">2026 级</span></div>
+            <div class="gpa-score-number">3.46<small>/ 4.0</small></div>
+            <div class="gpa-bar"><i></i></div>
+            <div class="gpa-meta"><span>示例预览</span><span>48 学院 · 1030 方案</span></div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sites" data-reveal style="--reveal-delay:80ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.3 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.3-3.4-8.5s1.1-6.1 3.4-8.5Z"/></svg>
+          </div>
+          <h3>校园一个入口</h3>
+          <p>44 个学院的官网 教务 OA 邮箱 WebVPN 和校园网门户都收进来<br>支持搜索 也能从学号认出你的学院</p>
+          <img src="assets/home/shot-sites.png" width="860" height="1182" alt="JLU Gate 常用站点页面：搜索校园站点，按学院与用途分类" loading="lazy">
+        </article>
+
+        <article class="bento-card bento-lock" data-reveal>
+          <div class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 15v2"/></svg>
+          </div>
+          <h3>密码只留在你的 Mac</h3>
+          <p>存进 macOS Keychain 不上传凭据<br>诊断导出自动脱敏 日志默认少说话</p>
+        </article>
+
+        <article class="bento-card bento-update" data-reveal style="--reveal-delay:80ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg>
+          </div>
+          <h3>更新不用自己找包</h3>
+          <p>发现新版本后自己下载 校验 替换 再安静地回来</p>
+        </article>
+
+        <article class="bento-card bento-native" data-reveal>
+          <div class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9z"/><path d="M5 9h4m6 0h4M5 15h4m6 0h4M9 5v4m0 6v4m6-14v4m0 6v4"/></svg>
+          </div>
+          <h3>为 macOS 而作</h3>
+          <p>常驻菜单栏 不占 Dock<br>简体中文 繁體中文 English 跟着系统走<br>macOS 14–15 也有 Compat 兼容包</p>
+        </article>
+
+        <article class="bento-card bento-open" data-reveal style="--reveal-delay:80ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="17.5" cy="6.5" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="M8.5 7.8c1 2.4 2 4.2 3.5 7.5m4-6.9c-.7 2.1-2.2 4.1-4 6.9M8.7 6.5h6.6"/></svg>
+          </div>
+          <h3>公开地做</h3>
+          <p>规则 数据来源与更新都在 GitHub<br>哪里不对 来提个 Issue</p>
+          <a class="text-link" href="https://github.com/yzsm385/JLUGate" target="_blank" rel="noopener noreferrer">前往 GitHub <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="specs" id="specs" data-nav="light">
+    <div class="container">
+      <p class="eyebrow" data-reveal>技术规格</p>
+      <h2 class="display" data-reveal>细节<br>也刚刚好</h2>
+      <dl class="spec-grid" data-reveal>
+        <div class="spec-item"><dt>系统</dt><dd>macOS 26 及以上 主包<br>macOS 14 / 15 Compat 兼容包</dd></div>
+        <div class="spec-item"><dt>接入</dt><dd>有线 · JLU.PC · JLU.WIFI<br>Dr.Com 与网页认证自动判断</dd></div>
+        <div class="spec-item"><dt>语言</dt><dd>简体中文 · 繁體中文 · English</dd></div>
+        <div class="spec-item"><dt>隐私</dt><dd>本机 Keychain 或仅本机可读文件 不上传凭据</dd></div>
+        <div class="spec-item"><dt>更新</dt><dd>应用内检查更新 下载 校验与替换</dd></div>
+        <div class="spec-item"><dt>开源</dt><dd>源代码与发布记录公开在 GitHub</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="download" id="download" data-nav="dark">
+    <div class="download-inner">
+      <img class="download-icon" src="assets/home/icon-256.png" width="96" height="96" alt="" data-reveal>
+      <p class="eyebrow" data-reveal>JLU Gate for macOS</p>
+      <h2 data-reveal>让网络<br>回到背景里</h2>
+      <p class="download-lede" data-reveal>一次设置 之后交给它<br>下载最新版本 把校园网这件事从待办里划掉</p>
+      <div class="download-actions" data-reveal>
+        <a class="button button-light" data-download-main href="https://github.com/yzsm385/JLUGate/releases/latest">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 2.5v10.4m0 0 4-4m-4 4-4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          下载最新版
+        </a>
+        <a class="button button-outline-dark" href="https://github.com/yzsm385/JLUGate/releases" target="_blank" rel="noopener noreferrer">查看全部版本</a>
+      </div>
+      <div class="download-links" data-reveal>
+        <a data-download-compat href="https://github.com/yzsm385/JLUGate/releases/latest">macOS 14 / 15 兼容版</a>
+        <a href="https://github.com/yzsm385/JLUGate/blob/main/README.md" target="_blank" rel="noopener noreferrer">安装说明</a>
+        <a href="https://github.com/yzsm385/JLUGate/releases/latest" target="_blank" rel="noopener noreferrer">更新日志 · <span data-release-version>最新版</span></a>
+      </div>
+      <p class="download-note" data-reveal>下载后把 JLU Gate 拖进应用程序文件夹<br>安装与首次打开说明见 README</p>
+    </div>
   </section>
 </main>
 
-<script src="data/student-id-prefixes.js"></script>
-<script src="assets/student-id.js"></script>
-<script src="data/plans-index.js"></script>
-<script src="assets/landing-20261114.js"></script>
+<footer class="site-footer" data-nav="light">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#top"><img src="assets/home/icon-64.png" width="28" height="28" alt=""><span>JLU Gate</span></a>
+        <p>让吉大校园网安静地在线</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>产品</h3>
+          <ul>
+            <li><a href="#features">功能</a></li>
+            <li><a href="#download">下载</a></li>
+            <li><a href="https://github.com/yzsm385/JLUGate/releases" target="_blank" rel="noopener noreferrer">更新日志</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>GPA 工具</h3>
+          <ul>
+            <li><a href="calculator.html">选择学院与专业</a></li>
+            <li><a href="software.html">软件工程计算器</a></li>
+            <li><a href="computer.html">计算机科学与技术计算器</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>资源</h3>
+          <ul>
+            <li><a href="https://github.com/yzsm385/JLUGate" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/yzsm385/JLUGate/blob/main/README.md" target="_blank" rel="noopener noreferrer">使用说明</a></li>
+            <li><a href="https://github.com/yzsm385/JLUGate/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">隐私与安全</a></li>
+            <li><a href="https://github.com/yzsm385/JLUGate/issues" target="_blank" rel="noopener noreferrer">问题反馈</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 JLU Gate · 非吉林大学官方项目 · 由学生为校园生活而作</p>
+      <p>GPA 数据与推免规则仅供参考 以学院当年通知为准</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/home/home.js" defer></script>
 </body>
 </html>
