@@ -1,7 +1,7 @@
 # JLUGate 实施计划 v4.0（施工交接版）
 
 > **角色**：本文件由规划方产出，**施工方按此实施**。施工方不需要再问"协议长什么样"——凡是已知的都在 §1，凡是未知的都在 §1.4，未经验证的字节一律以夹具为准。
-> **输入**：`JLU DrCOM Swift Plan/JLUDrCOMSwiftPlan.html`（原始方案）、原始抓包（未入库）（真机抓包）、本机 SDK/工具链实测。
+> **输入**：[`docs/design/JLUDrCOMSwiftPlan.html`](design/JLUDrCOMSwiftPlan.html)（原始方案）、原始抓包（未入库）（真机抓包）、本机 SDK/工具链实测。
 > **状态**：v4.0 · 2026-11-02 · 三条链路 + 地址一次录入 + 路由 helper + MAC 校验 + **macOS 26 / Liquid Glass / 有线唤醒自动重连**
 
 ---

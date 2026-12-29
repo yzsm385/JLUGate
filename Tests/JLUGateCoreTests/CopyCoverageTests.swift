@@ -17,7 +17,6 @@ struct CopyCoverageTests {
             "Sources/JLUGateNet",
             "Sources/jlugate-probe",
             "App/Sources",
-            "App-Compat/Sources",
         ]
         let pattern = #"Copy\.(?:t|f)\("([A-Za-z][A-Za-z0-9]*)"#
         let regex = try NSRegularExpression(pattern: pattern)

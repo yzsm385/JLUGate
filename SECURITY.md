@@ -39,7 +39,7 @@
 ## 4. 公开前自检
 
 ```bash
-./scripts/privacy-scan.sh
+./scripts/quality/privacy-scan.sh
 ```
 
 它会扫描仓库里是否还残留账号、密码、MAC、主机名、私人网段、旧摘要，以及任何 pcap/HAR。

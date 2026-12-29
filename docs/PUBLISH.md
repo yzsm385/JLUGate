@@ -7,7 +7,7 @@
 ## 0. 推送前自检（每次都要）
 
 ```bash
-./scripts/privacy-scan.sh          # 必须输出 ✅
+./scripts/quality/privacy-scan.sh          # 必须输出 ✅
 make test                          # 必须 119 条全绿
 git status --ignored --short | grep local   # 应能看到 !! local/
 ```

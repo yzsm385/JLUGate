@@ -28,7 +28,7 @@
 
 菜单栏的「GPA / 保研测算」会直接从登录邮箱前缀里认学院和年级（本科账号 = 姓名拼音 + 学院代码 + 2 位入学年份，如 `zhangcyy5525` → 55 软件学院 / 2025 级；研究生 / 博士账号 = 姓名拼音 + 2 位入学年份，只认年级），不需要再让用户填学号。App 里选一次专业后**直接打开对应年级的计算器**，不再先到网页首页选专业。认不出学院时才会让你手动选一次。
 
-App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py` 从 `data/plans-index.js` 生成（`Sources/JLUGateCore/GPAPrograms.swift`）；方案库更新后重跑一次脚本即可。
+App 内置的专业/年级 → 计算器路由由 `gpa/tools/build/gen_app_programs.py` 从 `data/plans-index.js` 生成（`Sources/JLUGateCore/GPAPrograms.swift`）；方案库更新后重跑一次脚本即可。
 
 网页也支持从 App 带参数打开（认不出学院时的兜底），深链都放在 fragment 里，不会进服务器日志：
 
@@ -46,7 +46,7 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 - 竞赛：A 类国一/二/三 = 0.4/0.2/0.1；B 类 = 0.2/0.1/0.05；C 类 = 0.1/0.05/0.02；13 项计算机类按全值，非计算机类减半，13 项之外由学院酌情认定。
 - 科研：大创国家级优秀结题 0.1/0.05；论文按 CCF/中科院分区 0.4→0.01，必须第一作者、第一单位吉林大学软件学院。
 - 同类取最高、跨类可累加，**总分上限 0.4**；论文/竞赛需答辩。
-- 详细表：[BONUS_RULES.md](BONUS_RULES.md) · [软件工程25届_加分细则.xlsx](out/软件工程25届_加分细则.xlsx)
+- 详细表：[BONUS_RULES.md](docs/BONUS_RULES.md) · `out/软件工程25届_加分细则.xlsx`（本地生成）
 
 ## 计算机科学与技术版
 
@@ -57,7 +57,7 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 - 2025 级：**44 门 / 103.5 学分**（多“国家安全教育”1 学分）；页面可一键加上。
 - 2026 届：350 人，资格 87 人（**3.380000**，前 24.9%），实际拟推荐 55 人（**15.7%**），最低学业 GPA **3.550730**。
 - 企业实训 1 学分、劳动教育 2 学分在矩阵中有列，已计入；体育、军事、英语Ⅰ/Ⅱ、公选、选修、毕业设计不在内。2026 级方案未发布，不适用。
-- 核对说明：[COMPUTER_REVIEW.md](COMPUTER_REVIEW.md) · 课程表：[out/计算机2022_课程学分表.xlsx](out/计算机2022_课程学分表.xlsx)
+- 核对说明：[COMPUTER_REVIEW.md](docs/COMPUTER_REVIEW.md) · 课程表：`out/计算机2022_课程学分表.xlsx`（本地生成）
 - 与软件工程的区别：计算机的企业实训 1 学分、软件的企业实训 1.5 学分都已明确计入；软件另扣除了劳动教育 2 学分。
 
 ## 四史 / 外语默认（2026-11）
@@ -88,7 +88,7 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 - 首页识别到的入学年写入 localStorage（`jlu-plan-entry-year`），下次打开自动按该年级匹配；「年级」下拉可手改并同样记住。
 - 通用计算器页顶有「方案年份」切换器：同专业 2022–2026 一键切换；切换也回写年级记忆。各年级方案的勾选/成绩按方案 ID 分开保存，互不覆盖。
 - 查询：`StudentIDIndex.resolveForGPA("55230123")`；同码（25 / 81）返回候选让用户选，选过记在本机。
-- 明细、重复码处理和待确认清单：[STUDENT_ID.md](STUDENT_ID.md)
+- 明细、重复码处理和待确认清单：[STUDENT_ID.md](docs/STUDENT_ID.md)
 
 ## 全校推免口径（48 个学院逐院调研，2026-11）
 
@@ -118,7 +118,7 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 - **特殊口径**：05 体育学院把全部专业课程（含专业选修/方向技能）都计入；39 马克思主义资格线为前 60%；38 考古为"名额 120–150% 申报 + 专家组择优"，无固定百分比线；81 动物医学五年制、卓越农林班前 30%。
 - **占位未建线**：72 / 78 是 2026 级新医学部轨道的占位条目（与 75/76/77 三院并行），无独立推免线。
 
-完整逐院表（含每条线的届/专业/人数/选拔规则/线/末位/名额/来源）：[out/college-lines.md](out/college-lines.md)。原始材料与逐院 NOTES 在 `research/college-rules/`（不进 git）。
+完整逐院表（含每条线的届/专业/人数/选拔规则/线/末位/名额/来源）：[docs/college-lines.md](docs/college-lines.md)。原始材料与逐院 NOTES 在 `research/college-rules/`（不进 git）。
 
 ## 2022 级参考规则
 
@@ -142,7 +142,7 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 106 − 4 − 2 − 4 − 2 + 1.5 = 95.5
 ```
 
-40 门的分学期明细见 [`out/软件工程2022_课程学分表.xlsx`](out/软件工程2022_课程学分表.xlsx)；官方科目清单与说明见 [`COURSE_REVIEW.md`](COURSE_REVIEW.md)。
+40 门的分学期明细见 `out/软件工程2022_课程学分表.xlsx`（本地生成）；官方科目清单与说明见 [`COURSE_REVIEW.md`](docs/COURSE_REVIEW.md)。
 
 > 2022 级只作参考，**不能照搬到其他年级**。2023 级起劳动教育、企业实训、国家安全教育都计入；2023/24/2025 官方课程表未发布，97.5 / 98.5 只是已知差异推算。**2026 级**已从教务系统取得软件工程主修目录（160 学分 / 124 门，国家安全教育 1 学分/大一上，基础物理与数字系统 4 学分，思政改版）；页面“2026临时版”列出 124 门目录，默认不勾选，并提供英语 A/B/预备级/免修 + 日德法俄西分流选择、英语拓展 5 选 1；选择后自动勾 3 门，仍可手改。
 
@@ -154,48 +154,56 @@ App 内置的专业/年级 → 计算器路由由 `gpa/tools/gen_app_programs.py
 | 2025 | 69 | 335 | 3.352530 | 前 30% 线 3.162790；名额约 20.6% |
 | 2024 | 74 | 352 | 3.463890 | 前 30% 线 3.292130；名额约 21.0% |
 
-> “最低学业 GPA”是拟推荐名单中最后一名学生的学业成绩，不含素质加分。2026 届该生综合成绩同为 3.458970（无加分）。**其他 47 个学院**的线见 [out/college-lines.md](out/college-lines.md)（652 条），或直接打开 `plan.html` 选学院看顶部面板。
+> “最低学业 GPA”是拟推荐名单中最后一名学生的学业成绩，不含素质加分。2026 届该生综合成绩同为 3.458970（无加分）。**其他 47 个学院**的线见 [docs/college-lines.md](docs/college-lines.md)（652 条），或直接打开 `plan.html` 选学院看顶部面板。
 
 ## 文件说明
 
 ```
 gpa/
-├── index.html                      # 学院/专业选择首页（双击打开）
+├── index.html                      # 产品介绍主页
+├── calculator.html                 # GPA / 推免选择入口（先选学院与专业）
 ├── software.html                   # 软件工程专门版
 ├── plan.html                       # 通用 2022–2026 专业目录计算器
-├── data/plans-index.js             # 48 学院 / 1030 方案索引
-├── data/college-rules.js           # 48 学院推免口径 + 652 条线（由 research/ JSON 生成）
-├── tools/build_college_rules.py    # research/college-rules/*.json → data/college-rules.js
-├── tools/gen_readme_lines.py       # 生成 out/college-lines.md（逐院线汇总）
-├── out/college-lines.md            # 48 学院 652 条线速查表
-├── data/plans/2022–2026/           # 按年份分目录，每年 199–222 个方案 js
 ├── computer.html                   # 计算机科学与技术版计算器
-├── COMPUTER_REVIEW.md              # 计算机 43 门课与 2026 分数线核对
-├── BONUS_RULES.md                  # 25 届软件加分规则（按图片；科研/竞赛）
-├── make_bonus_rules.py             # 生成加分规则表
-├── build_computer_data.py          # 生成计算机课程数据
-├── make_computer_report.py         # 生成计算机 Excel
-├── STUDENT_ID.md                   # 学号前缀 → 学院对照、重复码与待确认清单
 ├── assets/
-│   ├── style.css                   # 样式
-│   ├── app.js                      # 实时计算、目标反推、卡绩/挂科提示
-│   └── student-id.js               # 学号检索（按代码 / 按学号 / 关键词）
-├── data/software-engineering-2022.js  # 40 门计分课 + 非计分课的课程数据
-├── data/student-id-prefixes.js     # 81 条「代码 → 学院/单位」
-├── build_student_id_data.py        # 生成上面的学号索引（含补「学院」规则）
-├── test_student_id.py              # 校验数据与检索行为
-├── build_data.py                   # 生成上面的数据文件（含 95.5 学分校验）
-├── make_report.py                  # 生成 Excel 课程学分表
-├── COURSE_REVIEW.md                # 2022 级官方 40 门 / 95.5 学分清单
-├── make_software_review.py         # 生成 40 门官方清单与 Excel
-├── out/软件工程2022_课程学分表.xlsx
-├── out/软件工程2022_计分判断.xlsx  # 带下拉框，可直接标记“计入/不计入/不确定”
-├── out/计算机2022_课程学分表.xlsx
-├── out/软件工程25届_加分细则.xlsx
-├── docs/preview.png
-├── research/                       # 官网原始材料（PDF/DOCX/抓取脚本产物，未纳入版本管理）
+│   ├── css/                        # style / warn / choice / home 样式
+│   ├── js/                         # app / student-id / landing / plan / home 逻辑
+│   └── images/home/                # 介绍主页图标与截图
+├── data/
+│   ├── plans-index.js              # 48 学院 / 1030 方案索引
+│   ├── plans/2022–2026/            # 按年份分目录的方案 js
+│   ├── college-rules.js            # 48 学院推免口径 + 652 条线
+│   ├── software-engineering-2022.js
+│   ├── software-2026-catalog.js
+│   ├── computer-science-2022.js
+│   └── student-id-prefixes.{js,json}
+├── docs/
+│   ├── ANALYSIS.md                 # 调研过程、数据核对、待确认问题
+│   ├── BONUS_RULES.md              # 25 届软件加分规则
+│   ├── COMPUTER_REVIEW.md          # 计算机 43 门课核对
+│   ├── CONFLICTS.md
+│   ├── COURSE_REVIEW.md            # 软件工程 40 门官方清单
+│   ├── STUDENT_ID.md               # 学号前缀 → 学院对照
+│   └── college-lines.md            # 48 学院 652 条线速查表
+├── tools/
+│   ├── build/
+│   │   ├── build_college_rules.py  # research JSON → data/college-rules.js
+│   │   ├── build_computer_data.py  # 生成计算机课程数据
+│   │   ├── build_data.py           # 生成软件工程课程数据
+│   │   ├── build_plan_pages.py     # 原始培养方案 JSON → data/plans/
+│   │   ├── build_student_id_data.py# 生成学号索引与本地 CSV
+│   │   └── gen_app_programs.py     # 生成 App 内置的 GPA 路由
+│   ├── fetch/fetch_all_plans.js    # 从教务系统抓取培养方案
+│   ├── reports/
+│   │   ├── gen_readme_lines.py     # 生成 docs/college-lines.md
+│   │   ├── make_bonus_rules.py     # BONUS_RULES.md + 本地 Excel
+│   │   ├── make_computer_report.py # COMPUTER_REVIEW.md + 本地 Excel
+│   │   ├── make_report.py          # 本地 Excel 课程表
+│   │   └── make_software_review.py # COURSE_REVIEW.md + 本地 Excel
+│   └── tests/test_student_id.py    # 校验学号数据与检索行为
+├── research/                       # 官网原始材料（不进版本管理）
+├── out/                            # 本地生成的 Excel/CSV（不进版本管理）
 ├── README.md
-└── ANALYSIS.md                     # 调研过程、数据核对、待确认问题
 ```
 
 ## 数据来源

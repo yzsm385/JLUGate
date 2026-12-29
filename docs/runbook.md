@@ -236,7 +236,7 @@ open "dist/JLU Gate.app"
 ```bash
 python3 Tools/mock-gateway/mock_gateway.py --port 61441 --duration 30 --assert \
     --account 20230001 --password test-pass-2024 &
-./scripts/make-app-bundle.sh --dev      # 往 App 里塞 dev-config.json（server=127.0.0.1:61441）
+./scripts/app/make-app-bundle.sh --dev      # 往 App 里塞 dev-config.json（server=127.0.0.1:61441）
 open -n "dist/JLU Gate.app"
 tail -f ~/Library/Logs/JLUGate/agent.log # 应看到 …→online + traffic
 ```

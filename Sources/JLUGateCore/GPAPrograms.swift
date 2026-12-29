@@ -1,4 +1,4 @@
-// 由 gpa/tools/gen_app_programs.py 从 gpa/data/plans-index.js 生成，请勿手改。
+// 由 gpa/tools/build/gen_app_programs.py 从 gpa/data/plans-index.js 生成，请勿手改。
 // 只含「学院 → 专业 → 年级 → 计算器路由」，课程内容仍由网页按需加载。
 
 import Foundation

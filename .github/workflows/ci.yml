@@ -47,4 +47,4 @@ jobs:
         run: swift run jlugate-probe --portal-self-test --seconds 6
 
       - name: 隐私自检（不许有真实抓包/MAC/学号）
-        run: ./scripts/privacy-scan.sh
+        run: ./scripts/quality/privacy-scan.sh

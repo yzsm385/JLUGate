@@ -41,7 +41,7 @@ app:
 
 # 没有开发者账号时的本机构建：SwiftPM 产物 + ad-hoc 签名 → dist/JLU Gate.app
 app-bundle:
-	./scripts/make-app-bundle.sh
+	./scripts/app/make-app-bundle.sh
 
 # 构建并直接运行（调试用）
 run-app: app-bundle
@@ -49,7 +49,7 @@ run-app: app-bundle
 
 # 旧版适配（macOS 14，无 Liquid Glass）：SwiftPM 产物 + ad-hoc 签名 → dist/JLU Gate (Compat).app
 app-compat:
-	./scripts/make-app-bundle-compat.sh
+	./scripts/app/make-app-bundle-compat.sh
 
 # 旧版构建并直接运行（调试用）
 run-app-compat: app-compat
@@ -57,24 +57,24 @@ run-app-compat: app-compat
 
 # 旧版便携分发包（App + 卸载脚本 + 说明，ZIP）
 package-compat:
-	./scripts/make-portable-package-compat.sh
+	./scripts/release/make-portable-package-compat.sh
 
 # 便携分发包（App + 卸载脚本 + 说明，DMG）
 package:
-	./scripts/make-portable-package.sh
+	./scripts/release/make-portable-package.sh
 
 # 端到端：真实 App + 本地模拟门户（脚本化浏览器，无人值守）
 portal-e2e:
-	./scripts/portal-app-e2e.sh
+	./scripts/dev/portal-app-e2e.sh
 
 # 同上，但弹真实 WKWebView 登录窗（需要手点）
 portal-e2e-window:
-	./scripts/portal-app-e2e.sh --window
+	./scripts/dev/portal-app-e2e.sh --window
 
 # 本地跑一遍 CI 里的几件事（连接路径冻结守卫也在里面）
 ci: test self-test portal-self-test
-	./scripts/privacy-scan.sh
-	./scripts/connection-guard.sh
+	./scripts/quality/privacy-scan.sh
+	./scripts/quality/connection-guard.sh
 
 clean:
 	rm -rf .build

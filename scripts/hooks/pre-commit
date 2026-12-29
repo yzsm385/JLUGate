@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 通用版提交前检查（可分发）：不内置任何真实身份信息。
-# 安装：./scripts/install-hooks.sh
+# 安装：./scripts/hooks/install-hooks.sh
 set -uo pipefail
 fail=0
 
@@ -13,8 +13,8 @@ if [ -n "$bad" ]; then
   fail=1
 fi
 
-if [ -x ./scripts/privacy-scan.sh ]; then
-  ./scripts/privacy-scan.sh || fail=1
+if [ -x ./scripts/quality/privacy-scan.sh ]; then
+  ./scripts/quality/privacy-scan.sh || fail=1
 fi
 
 exit "$fail"

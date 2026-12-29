@@ -160,7 +160,7 @@ JLU Gate 想把这三个门并成一个闸口 🚪✨。账号密码填一次，
 
 ## 📚 更多文档
 
-详细的开发者文档都搬到 [Wiki](https://github.com/yzsm385/JLUGate/wiki) 了（中英双语，每页顶部可切语言）：
+仓库内的文档索引见 [docs/README.md](docs/README.md)；详细的开发者 Wiki（中英双语，每页顶部可切语言）：
 
 | Wiki 页 | 内容 |
 |---|---|

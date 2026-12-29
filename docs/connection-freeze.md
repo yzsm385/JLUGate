@@ -22,7 +22,7 @@
    - 单独一个提交，提交信息以 `[CONN]` 开头；
    - 必须同时更新 `docs/connection-freeze.sha256`（表示"我知道自己在动连接"）；
    - 必须跑 `make ci`，并附上真机验证结果；
-3. `make ci` 会自动执行 `scripts/connection-guard.sh`：
+3. `make ci` 会自动执行 `scripts/quality/connection-guard.sh`：
    受保护文件与冻结哈希不一致、而冻结清单没更新时，直接失败。
 
 ## 已确认的故障模式（写下来避免重犯）

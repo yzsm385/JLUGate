@@ -30,13 +30,13 @@ jobs:
       - name: 构建便携包（新版 App + 卸载脚本 + 说明；CI 上跳过 DMG）
         run: |
           set -eux
-          ./scripts/make-portable-package.sh
+          ./scripts/release/make-portable-package.sh
           ls -lh dist
 
       - name: 构建便携包（旧版适配 macOS 14，无 Liquid Glass）
         run: |
           set -eux
-          ./scripts/make-portable-package-compat.sh
+          ./scripts/release/make-portable-package-compat.sh
           ls -lh dist
 
       - name: 组装并校验资产（精确匹配 VERSION + 校验目录名/Info.plist/图标）
