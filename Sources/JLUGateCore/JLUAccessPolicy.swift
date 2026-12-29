@@ -10,6 +10,15 @@ public enum JLUAccessPolicy {
     /// 线上自助平台（查询邮箱账号 / 办理入网 / 改登记 MAC）。
     public static let selfServiceURL = URL(string: "https://ip.jlu.edu.cn/pay")!
 
+    /// 完整使用手册、逐按钮教程与排障都放在 Wiki；App 内只保留基础指引和入口。
+    public static let wikiURL = URL(string: "https://github.com/yzsm385/JLUGate/wiki")!
+
+    /// 按当前界面语言跳到对应的使用教程页。
+    public static var wikiUsageURL: URL {
+        let page = Copy.language == .en ? "Usage.en" : "Usage"
+        return URL(string: "https://github.com/yzsm385/JLUGate/wiki/\(page)")!
+    }
+
     /// MAC 不一致时的完整解释（比"MAC 不匹配"多三句人话）。
     public static func macMismatchHint(expected: String?, actual: String?,
                                        interfaceName: String? = nil) -> String {

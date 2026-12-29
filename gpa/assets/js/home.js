@@ -103,7 +103,6 @@
       tag: String(json.tag_name),
       html: json.html_url || LATEST_PAGE,
       zip: urlOf(function (name) { return /^JLU-Gate-v[^/]+\.zip$/i.test(name) && !/compat/i.test(name); }),
-      compat: urlOf(function (name) { return /^JLU-Gate-v[^/]+-Compat\.zip$/i.test(name); }),
       dmg: urlOf(function (name) { return /^JLU-Gate-v[^/]+\.dmg$/i.test(name); })
     };
   }
@@ -121,8 +120,8 @@
     if (!releaseInfo) return;
     document.querySelectorAll('[data-release-version]').forEach(function (el) { el.textContent = releaseInfo.tag; });
     document.querySelectorAll('[data-release-tag]').forEach(function (el) { el.textContent = releaseInfo.tag; });
-    setHref('[data-download-main]', releaseInfo.zip);
-    setHref('[data-download-compat]', releaseInfo.compat);
+    setHref('[data-download-app]', releaseInfo.zip);
+    setHref('[data-download-dmg]', releaseInfo.dmg);
   }
   function setHref(selector, url) {
     if (!url) return;
@@ -167,13 +166,13 @@
     var fallback = anchor.href || LATEST_PAGE;
     var request = releaseRequest || (releaseInfo ? Promise.resolve(releaseInfo) : fetchLatestRelease());
     request.then(function (info) {
-      var target = (anchor.hasAttribute('data-download-compat') ? info.compat : info.zip) || info.html || fallback;
+      var target = (anchor.hasAttribute('data-download-dmg') ? (info.dmg || info.zip) : (info.zip || info.dmg)) || info.html || fallback;
       window.location.assign(target);
     }).catch(function () {
       window.location.assign(fallback || LATEST_PAGE);
     });
   }
-  document.querySelectorAll('[data-download-main], [data-download-compat]').forEach(function (anchor) {
+  document.querySelectorAll('[data-download-dmg], [data-download-app]').forEach(function (anchor) {
     anchor.addEventListener('click', goToLatestDownload);
   });
   if ('requestIdleCallback' in window) {

@@ -20,7 +20,7 @@
 
 宿舍网线、JLU.PC、JLU.WIFI 三扇门，账号只填一次。该走哪条路它自己认，掉了线自己接回来；顺带把常用校园站点、GPA / 推免测算、网络体检和代理路由诊断都收进菜单栏。
 
-> 主包支持 macOS 26 及以上；macOS 14 / 15 使用 Compat 兼容包。**完整教程、每个按钮的用法和排障都在 [Wiki](https://github.com/yzsm385/JLUGate/wiki)**。
+> 支持 macOS 14 及以上：26+ 自动使用 Liquid Glass，14 / 15 自动使用普通材质。**完整教程、每个按钮的用法和排障都在 [Wiki](https://github.com/yzsm385/JLUGate/wiki)**。
 
 <p align="center">
   <img src="docs/screenshots/panel-zh-hans.png" width="320" alt="JLU Gate 主面板">
@@ -30,12 +30,12 @@
 
 去 [Releases](https://github.com/yzsm385/JLUGate/releases/latest) 下载：
 
-| 系统 | 安装包 |
-|---|---|
-| macOS 26 及以上 | `JLU-Gate-vX.Y.Z.zip` 或 `.dmg`（主包） |
-| macOS 14 / 15 | `JLU-Gate-vX.Y.Z-Compat.zip`（兼容包） |
+| 格式 | 适合什么 | 里面有什么 |
+|---|---|---|
+| **DMG** `JLU-Gate-vX.Y.Z.dmg` | 第一次安装 | App、Applications 快捷方式、卸载工具、简短说明 |
+| **APP 压缩包** `JLU-Gate-vX.Y.Z.zip` | 直接运行 / 应用内自动更新 | 只含 `JLU Gate.app`，解压即用 |
 
-解压后把 **JLU Gate.app** 拖进「应用程序」再打开。两个包 bundle id 相同，不要同时安装。首次打开被系统拦截、开机自启、自动更新和卸载步骤见 **[安装与首次打开](https://github.com/yzsm385/JLUGate/wiki/Install)**。
+两者是同一个 App，bundle id 相同，二选一安装，不要同时放两份。系统要求 macOS 14 及以上。2.1.1 正式包已使用 Developer ID 签名并经过 Apple 公证。首次打开、开机自启、自动更新和卸载步骤见 **[安装与首次打开](https://github.com/yzsm385/JLUGate/wiki/Install)**。
 
 ## 🚀 快速上手
 
@@ -69,9 +69,8 @@
 ```bash
 make test             # 250 条单元测试
 make ci               # 测试 + 离线自测 + 隐私扫描 + 连接冻结检查
-make app-bundle       # → dist/JLU Gate.app（主包）
-make app-compat       # → dist/JLU Gate (Compat).app（兼容包）
-make package          # 生成主包 ZIP / DMG
+make app-bundle       # → dist/JLU Gate.app（macOS 14+ 单一 App）
+make package          # 生成 APP 压缩包 + DMG
 ```
 
 源码、文档和构建脚本说明见 **[docs/README.md](docs/README.md)**；开发文档在 Wiki 的 [快速开始](https://github.com/yzsm385/JLUGate/wiki/Quick-Start)、[构建与运行](https://github.com/yzsm385/JLUGate/wiki/Build)、[连接路径冻结](https://github.com/yzsm385/JLUGate/wiki/Freeze-Policy)、[真机验证](https://github.com/yzsm385/JLUGate/wiki/Real-Device-Test) 和 [隐私与安全](https://github.com/yzsm385/JLUGate/wiki/Privacy)。
@@ -90,9 +89,10 @@ make package          # 生成主包 ZIP / DMG
 
 JLU Gate is a macOS menu-bar utility for Jilin University's campus network. Enter your JLU Pass credentials once and use them for wired Ethernet, JLU.PC and JLU.WIFI; it picks the right path automatically and reconnects quietly. It also bundles campus links, a GPA / admission calculator and network health checks.
 
-- **Download**: [Releases](https://github.com/yzsm385/JLUGate/releases/latest)
-  - macOS 26+: use the main `JLU-Gate-vX.Y.Z.zip` or `.dmg`
-  - macOS 14 / 15: use `JLU-Gate-vX.Y.Z-Compat.zip`
+- **Download**: [Releases](https://github.com/yzsm385/JLUGate/releases/latest) · requires macOS 14+
+  - First install: `JLU-Gate-vX.Y.Z.dmg` (app, Applications shortcut, uninstaller)
+  - Direct run / auto-update: `JLU-Gate-vX.Y.Z.zip` (the `.app` bundle only)
+  - The 2.1.1 release is Developer ID signed and notarized by Apple
 - **Manual / tutorials**: [Wiki home](https://github.com/yzsm385/JLUGate/wiki/Home.en) · [Install](https://github.com/yzsm385/JLUGate/wiki/Install.en) · [Usage](https://github.com/yzsm385/JLUGate/wiki/Usage.en) · [Settings](https://github.com/yzsm385/JLUGate/wiki/Settings.en) · [FAQ](https://github.com/yzsm385/JLUGate/wiki/FAQ.en)
 - **Development**: [Features](https://github.com/yzsm385/JLUGate/wiki/Features.en) · [Quick Start](https://github.com/yzsm385/JLUGate/wiki/Quick-Start.en) · [Build & Run](https://github.com/yzsm385/JLUGate/wiki/Build.en) · [Privacy](https://github.com/yzsm385/JLUGate/wiki/Privacy.en) · [Contributing](https://github.com/yzsm385/JLUGate/wiki/Contributing.en)
 

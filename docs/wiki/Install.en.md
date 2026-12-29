@@ -2,37 +2,39 @@
 
 # 📥 Install & first launch
 
-## Pick the right package
+## Pick a download format
 
-| Your macOS | Download | Notes |
-|---|---|---|
-| macOS 26+ | `JLU-Gate-vX.Y.Z.zip` or `.dmg` | Main build with Liquid Glass |
-| macOS 14 / 15 | `JLU-Gate-vX.Y.Z-Compat.zip` | Compat build with regular materials; same features |
+One app supports macOS 14+: Liquid Glass on 26+, regular materials on 14/15. Choose one of two formats:
+
+| Format | File | Contents | Best for |
+|---|---|---|---|
+| **DMG** | `JLU-Gate-vX.Y.Z.dmg` | App, Applications shortcut, uninstaller, short README | First-time installation |
+| **APP archive** | `JLU-Gate-vX.Y.Z.zip` | `JLU Gate.app` only | Direct use and in-app auto-update |
 
 [Latest release](https://github.com/yzsm385/JLUGate/releases/latest)
 
-> Both builds share the same bundle id—**don't install both**.
+> Both formats contain the same app and share the same bundle id—**install only one**.
 
 ![Setup wizard step 1: account and password](images/06-wizard.png)
 
 ## Three steps
 
-1. Download the matching package from Releases and unzip it
-2. Drag `JLU Gate.app` into Applications
+1. Download the **DMG** (recommended for first install) or the APP archive from Releases
+2. DMG: open it and drag `JLU Gate` into the Applications shortcut. APP archive: unzip and drag `JLU Gate.app` into Applications
 3. Open the app and finish the setup wizard
 
 Keeping the app in Applications is recommended: launch at login only works there, and portable copies are not registered for auto-start.
 
 ## If macOS blocks the first launch
 
-Currently published packages are not notarized yet. If macOS says “unidentified developer”:
+The official 2.1.1 release is signed with a Developer ID and notarized by Apple, so it should open normally. If macOS still says “unidentified developer” or “not notarized” (for example, an older package or a network blocking notarization checks):
 
 1. Open **System Settings → Privacy & Security**
 2. Scroll to the bottom, find the blocked **JLU Gate** entry and click **Open Anyway**
 3. Enter your login password
 4. Open the app again
 
-After allowing it once, macOS will not ask again for that version. Future releases will move to Developer ID signing and Apple notarization.
+After allowing it once, macOS will not ask again for that version.
 
 ## Where is the icon?
 
@@ -61,12 +63,12 @@ The update row at the bottom of the main panel:
 
 Version 2.1.0+ uses a 25s first-byte grace period, 12s sliding-window stall detection, resumable downloads and clearer errors.
 
-> Users on very old macOS 14/15 builds may need to install a newer Compat package manually once; after that the in-app updater works.
+> 2.1.1 ships a single macOS 14+ app. If you are on 2.1.0 or an older Compat build, install 2.1.1 manually once from this release's DMG / APP archive; the update bar will work again afterward.
 
 ## Uninstall
 
 1. Quit JLU Gate from the footer 「退出」
-2. Double-click `Uninstall JLU Gate.command` from the downloaded package folder
+2. Open the downloaded **DMG** and double-click `Uninstall JLU Gate.command` (the APP archive has no uninstaller)
 3. Confirm with `y`
 
 It removes the app, `~/Library/Application Support/JLUGate`, `~/Library/Logs/JLUGate` and the `dev.jlugate.app` Keychain item. Deleting just the app will not remove config or Keychain entries.

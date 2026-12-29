@@ -13,7 +13,7 @@ enum DiagnosticsReport {
         var lines: [String] = []
         lines.append("JLU Gate 诊断信息  \(ISO8601DateFormatter().string(from: .now))")
         lines.append("版本：\(BuildInfo.version)（build \(BuildInfo.build)）  "
-                     + "形态：\(AppIdentity.isInstalled ? "正式" : "便携")\(BuildInfo.isCompatBuild ? " / 兼容版" : "")")
+                     + "形态：\(AppIdentity.isInstalled ? "正式" : "便携")")
         lines.append("系统：\(ProcessInfo.processInfo.operatingSystemVersionString)  "
                      + "架构：\(architecture())")
         lines.append("")

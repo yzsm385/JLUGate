@@ -27,40 +27,48 @@ jobs:
             exit 1
           fi
 
-      - name: 构建便携包（新版 App + 卸载脚本 + 说明；CI 上跳过 DMG）
+      - name: 构建两种发布格式（APP 压缩包 + DMG）
         run: |
           set -eux
           ./scripts/release/make-portable-package.sh
           ls -lh dist
 
-      - name: 构建便携包（旧版适配 macOS 14，无 Liquid Glass）
-        run: |
-          set -eux
-          ./scripts/release/make-portable-package-compat.sh
-          ls -lh dist
-
-      - name: 组装并校验资产（精确匹配 VERSION + 校验目录名/Info.plist/图标）
+      - name: 组装并校验资产（两种格式、版本、图标、DMG 内容）
         run: |
           set -eux
           VERSION="$(tr -d '[:space:]' < VERSION)"
           mkdir -p out
           zip="dist/JLU Gate ${VERSION}.zip"
-          compat="dist/JLU Gate ${VERSION} (Compat).zip"
+          dmg="dist/JLU Gate ${VERSION}.dmg"
           test -f "$zip"
-          test -f "$compat"
+          test -f "$dmg"
 
-          # 校验 zip 内目录名、Info.plist 版本号与图标资源均与本次发布一致
-          unzip -p "$zip" "JLU Gate ${VERSION}/JLU Gate.app/Contents/Info.plist" | grep -q "<string>${VERSION}</string>"
-          unzip -l "$zip" | grep -q "JLU Gate ${VERSION}/JLU Gate.app/Contents/Resources/AppIcon.icns"
-          unzip -l "$zip" | grep -q "JLU Gate ${VERSION}/JLU Gate.app/Contents/Resources/Assets.car"
-          unzip -p "$compat" "JLU Gate ${VERSION} (Compat)/JLU Gate (Compat).app/Contents/Info.plist" | grep -q "<string>${VERSION}</string>"
-          unzip -l "$compat" | grep -q "JLU Gate ${VERSION} (Compat)/JLU Gate (Compat).app/Contents/Resources/AppIcon.icns"
-          unzip -l "$compat" | grep -q "JLU Gate ${VERSION} (Compat)/JLU Gate (Compat).app/Contents/Resources/Assets.car"
+          # APP 压缩包：只含 .app；校验 Info.plist 版本、图标资源与最低系统版本
+          unzip -p "$zip" "JLU Gate.app/Contents/Info.plist" | grep -q "<string>${VERSION}</string>"
+          unzip -p "$zip" "JLU Gate.app/Contents/Info.plist" | grep -q "<string>14.0</string>"
+          unzip -l "$zip" | grep -q "JLU Gate.app/Contents/Resources/AppIcon.icns"
+          unzip -l "$zip" | grep -q "JLU Gate.app/Contents/Resources/Assets.car"
+          if unzip -l "$zip" | grep -qiE 'Compat|Uninstall|README'; then
+            echo "::error::APP 压缩包应当只包含 JLU Gate.app"
+            exit 1
+          fi
+
+          # DMG：挂载后校验 App、Applications 快捷方式、卸载工具与说明
+          mount="$(mktemp -d)"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount" >/dev/null
+          trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true; rmdir "$mount" 2>/dev/null || true' EXIT
+          test -d "$mount/JLU Gate.app"
+          test -L "$mount/Applications" || test -d "$mount/Applications"
+          test -f "$mount/Uninstall JLU Gate.command"
+          test -f "$mount/README.txt"
+          plutil -p "$mount/JLU Gate.app/Contents/Info.plist" | grep -q "${VERSION}"
+          plutil -p "$mount/JLU Gate.app/Contents/Info.plist" | grep -q "14.0"
+          hdiutil detach "$mount" >/dev/null
+          trap - EXIT
+          rmdir "$mount"
 
           cp "$zip" "out/JLU-Gate-${{ github.ref_name }}.zip"
-          dmg="dist/JLU Gate ${VERSION}.dmg"
-          if [ -f "$dmg" ]; then cp "$dmg" "out/JLU-Gate-${{ github.ref_name }}.dmg"; fi
-          cp "$compat" "out/JLU-Gate-${{ github.ref_name }}-Compat.zip"
+          cp "$dmg" "out/JLU-Gate-${{ github.ref_name }}.dmg"
           # 校验清单：App 下载完会拿它核对，防止把截断/被替换的包装进去
           ( cd out && shasum -a 256 JLU-Gate-* > SHA256SUMS.txt )
           ls -lh out
@@ -73,13 +81,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: JLU Gate ${{ github.ref_name }}
-          # 用通配符：DMG 做不出来时也不至于让整个 Release 失败
-          # 含两份 zip：新版（macOS 26，Liquid Glass）+ 旧版适配（macOS 14，普通材质）
+          # 只发布两种安装格式：APP 压缩包（直接运行 / 自动更新）+ DMG（首次安装 / 卸载工具）
           files: |
-            out/JLU-Gate-${{ github.ref_name }}.*
-            out/JLU-Gate-${{ github.ref_name }}-Compat.zip
+            out/JLU-Gate-${{ github.ref_name }}.zip
+            out/JLU-Gate-${{ github.ref_name }}.dmg
             out/SHA256SUMS.txt
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
           body_path: docs/releases/${{ github.ref_name }}.md
           draft: false
           prerelease: false

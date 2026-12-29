@@ -9,10 +9,10 @@
 ## 0. 打包（便携版）
 
 ```bash
-make package     # → dist/JLU Gate 0.1.0.zip（或 .dmg）
+make package     # → dist/JLU Gate <VERSION>.zip（只含 App）+ dist/JLU Gate <VERSION>.dmg（安装盘）
 ```
 
-包内三样东西：`JLU Gate.app`、`Uninstall JLU Gate.command`、`README.txt`。
+APP 压缩包只含 `JLU Gate.app`；DMG 里是 `JLU Gate.app`、`Applications` 快捷方式、`Uninstall JLU Gate.command`、`README.txt`。
 卸载脚本会把 App、`~/Library/Application Support/JLUGate`、`~/Library/Logs/JLUGate`
 和钥匙串里 `dev.jlugate.app` 的条目**一起删掉**，不留残留。
 

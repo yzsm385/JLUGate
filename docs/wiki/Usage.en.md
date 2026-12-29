@@ -37,7 +37,6 @@ Passwords are stored in macOS Keychain (portable builds use a local user-only fi
 
 ### Step 3: network parameters (wired / JLU.PC only)
 
-![Self-service guide card](images/guide-settings.png)
 
 - `IP` / subnet mask / gateway / registered MAC fields auto-format segment by segment
 - **Where to look**：Settings and the wizard include the 「不会填？去校园网自助平台查」 card—click 「打开 ip.jlu.edu.cn/pay」. Sign in with your campus-card number + 6-digit V-card PIN. Under 「查询信息」 find IP / gateway / DNS; under 「变更 MAC」 view or update the registered MAC.

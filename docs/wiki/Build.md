@@ -4,10 +4,9 @@
 
 ## 仓库结构
 
-- `App/Sources/`：新版与兼容版共用的 App 源码
+- `App/Sources/`：唯一一份 App 源码（macOS 14+ 通用，26+ 自动使用 Liquid Glass）
 - `App/Resources/`：图标、Assets.car 等资源
-- `App/project.yml`：新版 XcodeGen 配置（macOS 26，Liquid Glass）
-- `App/Compat/project.yml`：兼容版 XcodeGen 配置（macOS 14，定义 `JLUGATE_COMPAT`）
+- `App/project.yml`：XcodeGen 配置（最低 macOS 14）
 - `Sources/JLUGateCore`：协议、账号、学院、GPA 等核心
 - `Sources/JLUGateNet`：通道、认证、探针、路由
 - `Sources/jlugate-probe`：命令行探针 / 自测
@@ -18,43 +17,35 @@
 
 ## 本地构建（无开发者账号）
 
-没有开发者账号也能在本机运行（脚本默认 ad-hoc 签名，不能公证 / 对外分发）：
-
 ```bash
-make app-bundle     # → dist/JLU Gate.app（菜单栏常驻，macOS 26，Liquid Glass）
+make app-bundle     # → dist/JLU Gate.app（菜单栏常驻，最低 macOS 14）
 open "dist/JLU Gate.app"
-
-make app-compat     # → dist/JLU Gate (Compat).app（macOS 14，普通材质）
-open "dist/JLU Gate (Compat).app"
 ```
 
-### 两个包的区别
+默认 ad-hoc 签名，只在本机运行；不能用于对外分发。
 
-| | 新版 `JLU Gate.app` | 兼容版 `JLU Gate (Compat).app` |
-|---|---|---|
-| 最低系统 | macOS 26 | macOS 14 (Sonoma) |
-| 界面 | Liquid Glass | 普通材质 `.regularMaterial` |
-| 源码 | `App/Sources/` | 同一份 `App/Sources/`，用 `-DJLUGATE_COMPAT` 编译 |
-| XcodeGen | `App/project.yml` | `App/Compat/project.yml` |
-| bundle id | `dev.jlugate.app` | `dev.jlugate.app`（相同，别同时安装） |
+### 单一 App，两套外观
 
-> `AppearanceCompat.swift` 用 `#if JLUGATE_COMPAT` 区分两套外观实现；兼容版没有 `glassEffect`，在 macOS 14/15 上不会因 missing selector 崩溃。二进制 minos 必须是 14.0（脚本打包前会用 `vtool` 检查）。
+| | 一个 `JLU Gate.app` |
+|---|---|
+| 最低系统 | macOS 14 (Sonoma) |
+| 界面 | macOS 26+：Liquid Glass；macOS 14/15：普通材质 `.regularMaterial` |
+| 源码 | `App/Sources/`，无需 Compat 编译条件 |
+| 设置兼容模式 | 设置里打开「兼容模式」，或 `JLUGATE_COMPAT=1`，在 26+ 也强制普通材质 |
+| bundle id | `dev.jlugate.app` |
+
+`AppearanceCompat.swift` 用 `#available(macOS 26.0, *)` 在运行时选择玻璃或普通材质；二进制 minos 必须是 14.0，SDK 标记为 26.0，这样 26+ 才会启用新外观。
 
 ## 用 XcodeGen 生成 Xcode 工程（可选）
 
 ```bash
 brew install xcodegen
-
 cd App
-xcodegen generate
-open JLUGate.xcodeproj
-
-cd Compat
 xcodegen generate
 open JLUGate.xcodeproj
 ```
 
-新版和兼容版都引用仓库根目录的本地 Swift Package；兼容版通过 `SWIFT_ACTIVE_COMPILATION_CONDITIONS: JLUGATE_COMPAT` 选择兼容外观。两个目录各自生成自己的工程，互不覆盖。
+工程引用仓库根目录的本地 Swift Package。
 
 ## 测试与自测
 
@@ -70,21 +61,24 @@ make ci               # 单测 + 两个自测 + 隐私扫描 + 连接冻结检�
 ## 打包发布
 
 ```bash
-make package          # dist/JLU Gate x.x.x.zip + .dmg（主包；DMG 环境不支持时只出 ZIP）
-make package-compat   # dist/JLU Gate x.x.x (Compat).zip（兼容版，只出 ZIP）
+make package          # 一次产出 APP 压缩包 + DMG
 ```
 
-脚本位于 `scripts/release/`，App 构建位于 `scripts/app/`。GitHub Release workflow（`.github/workflows/release.yml`）在推送 `v*` tag 时构建两份 zip 并挂到同一个 Release；版本号来自根目录 `VERSION`，tag 必须与之匹配。
+只发布两种安装格式，里面是同一份 App：
+
+| 产物 | 内容 | 用途 |
+|---|---|---|
+| `dist/JLU Gate x.x.x.zip` | 只含 `JLU Gate.app` | 解压即用；应用内自动更新下载这个包 |
+| `dist/JLU Gate x.x.x.dmg` | `JLU Gate.app`、Applications 快捷方式、卸载工具、简短说明 | 首次安装 |
+
+脚本位于 `scripts/release/`，App 构建位于 `scripts/app/`。GitHub Release workflow（`.github/workflows/release.yml`）在推送 `v*` tag 时构建这两种格式并校验版本、图标和 DMG 内容；版本号来自根目录 `VERSION`，tag 必须与之匹配，并上传 `SHA256SUMS.txt`。
 
 ## 签名与公证
 
-当前脚本默认 ad-hoc 签名，不能代表正式分发。对外发布需要：
-
-1. Apple Developer Program 的 **Developer ID Application** 证书（安装到钥匙串，确认 `security find-identity -v -p codesigning` 能看到）
-2. Apple 公证凭据（`xcrun notarytool store-credentials <profile>`），对 App 进行签名（`--options runtime --timestamp`）、公证并 staple
-3. 在 Release workflow 里配置对应的签名 / 公证 secrets；本地 app 构建脚本在收到相应 Developer ID 环境后可直接签名
-
-> 没有 Developer ID 签名和公证的安装包，用户首次打开仍然会被 macOS 的 Gatekeeper 拦，见 [安装与首次打开](Install#首次打开遇到系统拦截怎么办)。网络 / 认证核心文件见 [连接路径冻结](Freeze-Policy)。
+- 本地默认 ad-hoc 签名。
+- `make-app-bundle.sh` 接受 `JLUGATE_SIGN_IDENTITY`（Developer ID Application 身份）和可选的 `JLUGATE_SIGN_KEYCHAIN`，可签出带 hardened runtime、timestamp 的正式包。
+- 对外发布的正式版本需要用 Developer ID 签名、Apple 公证并 staple；GitHub Actions 侧需要配置对应凭据后才能自动完成。
+- 没有签名的本地包被系统拦截时，见 [安装与首次打开](Install#首次打开遇到系统拦截怎么办)。网络 / 认证核心文件见 [连接路径冻结](Freeze-Policy)。
 
 ## 发布前检查清单
 

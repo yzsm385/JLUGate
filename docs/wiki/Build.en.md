@@ -4,44 +4,41 @@
 
 ## Layout
 
-- `App/Sources/`: shared App sources for main and Compat builds
+- `App/Sources/`: the single App source tree (macOS 14+, Liquid Glass on 26+)
 - `App/Resources/`: icons and asset catalog
-- `App/project.yml`: main XcodeGen config (macOS 26, Liquid Glass)
-- `App/Compat/project.yml`: Compat XcodeGen config (macOS 14, defines `JLUGATE_COMPAT`)
+- `App/project.yml`: XcodeGen config (minimum macOS 14)
 - `Sources/JLUGateCore`, `Sources/JLUGateNet`, `Sources/jlugate-probe`
 - `Tests/`, `scripts/{app,release,quality,dev,hooks}/`, `gpa/`, `docs/`
 
 ## Local build (no Developer account)
 
-Local scripts use ad-hoc signing (cannot be notarized/distributed):
-
 ```bash
-make app-bundle     # dist/JLU Gate.app (macOS 26, Liquid Glass)
+make app-bundle     # → dist/JLU Gate.app (menu-bar app, macOS 14+)
 open "dist/JLU Gate.app"
-
-make app-compat     # dist/JLU Gate (Compat).app (macOS 14, regular material)
-open "dist/JLU Gate (Compat).app"
 ```
 
-| | `JLU Gate.app` | `JLU Gate (Compat).app` |
-|---|---|---|
-| Minimum macOS | 26 | 14 |
-| UI | Liquid Glass | `.regularMaterial` |
-| Source | `App/Sources/` | same sources with `-DJLUGATE_COMPAT` |
-| XcodeGen | `App/project.yml` | `App/Compat/project.yml` |
-| Bundle ID | `dev.jlugate.app` | same—don't install both |
+The default is ad-hoc signing, suitable only for local use—not for distribution.
 
-`AppearanceCompat.swift` switches with `#if JLUGATE_COMPAT`. The Compat binary must have minos 14.0 (scripts check with `vtool`).
+### One app, two appearances
 
-## Optional XcodeGen projects
+| | One `JLU Gate.app` |
+|---|---|
+| Minimum macOS | 14 (Sonoma) |
+| Appearance | macOS 26+: Liquid Glass; macOS 14/15: `.regularMaterial` |
+| Source | `App/Sources/`, no Compat compilation flag |
+| Compatibility mode | Settings toggle, or `JLUGATE_COMPAT=1`, forces regular material on 26+ too |
+| Bundle ID | `dev.jlugate.app` |
+
+`AppearanceCompat.swift` chooses glass or regular material at runtime with `#available(macOS 26.0, *)`. The binary must have minos 14.0 and an SDK marker of 26.0 so that 26+ still enables the new appearance.
+
+## Optional XcodeGen project
 
 ```bash
 brew install xcodegen
-cd App        && xcodegen generate && open JLUGate.xcodeproj
-cd Compat     && xcodegen generate && open JLUGate.xcodeproj
+cd App && xcodegen generate && open JLUGate.xcodeproj
 ```
 
-Both reference the local Swift Package at repo root. The Compat project sets `SWIFT_ACTIVE_COMPILATION_CONDITIONS: JLUGATE_COMPAT`.
+The project references the local Swift Package at repo root.
 
 ## Tests
 
@@ -57,21 +54,24 @@ See [Quick Start](Quick-Start.en) for all commands.
 ## Packaging & release
 
 ```bash
-make package          # dist/JLU Gate x.x.x.zip + .dmg
-make package-compat   # dist/JLU Gate x.x.x (Compat).zip
+make package          # builds the APP archive and the DMG
 ```
 
-Scripts: `scripts/app/` builds the app, `scripts/release/` packages it. `.github/workflows/release.yml` runs on `v*` tags and builds both ZIPs into the same GitHub Release; the tag must match root `VERSION`.
+Only two installation formats are published, both containing the same app:
+
+| Artifact | Contents | Purpose |
+|---|---|---|
+| `dist/JLU Gate x.x.x.zip` | `JLU Gate.app` only | Direct use; the in-app updater downloads this archive |
+| `dist/JLU Gate x.x.x.dmg` | App, Applications shortcut, uninstaller, short README | First-time installation |
+
+Scripts live in `scripts/release/` and `scripts/app/`. `.github/workflows/release.yml` runs on `v*` tags, builds and validates both formats (version, icons, DMG contents), and uploads `SHA256SUMS.txt`. The tag must match root `VERSION`.
 
 ## Signing & notarization
 
-Current scripts produce ad-hoc signed builds. Public distribution needs:
-
-1. Apple Developer Program **Developer ID Application** certificate in Keychain
-2. Notarization credentials via `xcrun notarytool store-credentials <profile>`
-3. Sign app with hardened runtime + timestamp, submit for notarization, staple; configure the Release workflow secrets
-
-Without Developer ID signing/notarization, Gatekeeper blocks the first launch—see [Install](Install.en#if-macos-blocks-the-first-launch). Connection code is protected—see [Freeze Policy](Freeze-Policy.en).
+- Local builds are ad-hoc signed by default.
+- `make-app-bundle.sh` accepts `JLUGATE_SIGN_IDENTITY` (Developer ID Application) and optional `JLUGATE_SIGN_KEYCHAIN` for hardened-runtime, timestamped signing.
+- Public releases need Developer ID signing, Apple notarization and stapling; the GitHub Actions runner needs the matching credentials configured before it can sign automatically.
+- For Gatekeeper behavior on unsigned local builds, see [Install](Install.en#if-macos-blocks-the-first-launch). Connection code is protected—see [Freeze Policy](Freeze-Policy.en).
 
 ## Pre-release checklist
 

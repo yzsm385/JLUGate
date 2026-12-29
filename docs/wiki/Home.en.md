@@ -51,7 +51,7 @@ The main panel only answers two questions: where am I now, and which button do I
 | Page | Contents |
 |---|---|
 | [Quick Start](Quick-Start.en) | `make` commands, tests, read-only `jlugate-probe` |
-| [Build & Run](Build.en) | New / Compat builds, XcodeGen, packaging, release |
+| [Build & Run](Build.en) | Single app (macOS 14+), XcodeGen, packaging, release |
 | [Freeze Policy](Freeze-Policy.en) | Frozen connection files and how to change them safely |
 | [Real-Device Test](Real-Device-Test.en) | Verifying login and keepalive on a real campus Mac |
 | [Privacy & Security](Privacy.en) | Sanitized fixtures, credentials, privacy scan, release |

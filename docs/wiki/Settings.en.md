@@ -6,14 +6,12 @@ Open from the main panel footer 「设置」 (or a prompt's 「去设置里打�
 
 ![Settings page](images/03-settings.png)
 
-## Campus network guide
+## Basic help card
 
-![Beginner guide card at the top of Settings](images/guide-settings.png)
-
-- 「萌新指南 / 第一次用看这里」 card
-- 「打开 ip.jlu.edu.cn/pay」 opens the campus self-service portal
-- 「看看详细步骤」 expands step-by-step guidance (balance, static IP / gateway, user migration screenshot, etc.)
-- The self-service portal uses **campus-card number + 6-digit V-card PIN**; the app uses **JLU Pass**. Don't mix them.
+- On first use—or while network parameters are incomplete—「萌新指南 / 第一次用看这里」 stays at the top; after a successful setup it moves to the bottom and collapses.
+- It keeps one line of basic guidance: use your JLU Pass account; wired and JLU.PC need the school-assigned static settings; JLU.WIFI does not.
+- Two buttons: 「查看 Wiki 教程」 opens the full manual; 「打开自助平台去瞅瞅」 opens ip.jlu.edu.cn/pay.
+- Detailed steps, the three password types, finding your MAC and arrears guidance now live in the Wiki. The self-service portal uses **campus-card number + 6-digit V-card PIN**; the app uses **JLU Pass**. Don't mix them.
 
 ## Interface language
 

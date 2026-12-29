@@ -6,7 +6,7 @@
 
 ## Requirements
 
-- macOS 26+ SDK for the main build (SwiftUI Liquid Glass APIs); deployment target is macOS 14
+- macOS 26+ SDK (SwiftUI Liquid Glass APIs); app minimum deployment target is macOS 14
 - Xcode / Swift 6 toolchain
 - Python 3 for GPA tools and helper scripts
 - Optional: `xcodegen` for Xcode projects, Node.js for GPA student-ID validation
@@ -24,10 +24,8 @@ make dump-login       # print the 342-byte login packet offline for offset check
 
 ```bash
 make build            # swift build
-make app-bundle       # dist/JLU Gate.app (main build)
-make app-compat       # dist/JLU Gate (Compat).app (macOS 14)
-make package          # dist/JLU Gate x.x.x.zip / .dmg (main)
-make package-compat   # dist/JLU Gate x.x.x (Compat).zip
+make app-bundle       # dist/JLU Gate.app (single app, macOS 14+)
+make package          # APP archive + DMG
 ```
 
 ## Read-only diagnostics: jlugate-probe
@@ -47,16 +45,15 @@ These commands are read-only. Full real-device procedure: [Real-Device Test](Rea
 
 ```
 App/                 the only App source tree and XcodeGen configs
-  Sources/           shared by main and Compat builds
+  Sources/           the single App source tree (macOS 14+, Liquid Glass on 26+)
   Resources/         icons and assets
-  project.yml        main: macOS 26, Liquid Glass
-  Compat/project.yml compat: macOS 14, JLUGATE_COMPAT
+  project.yml        minimum macOS 14; Liquid Glass on 26+
 Sources/             JLUGateCore / JLUGateNet / jlugate-probe
 Tests/               Swift Testing suites
 Tools/               mock gateway, mock portal, research tools
 scripts/
   app/               app bundling and icon generation
-  release/           portable ZIP / DMG
+  release/           APP archive / DMG
   quality/           privacy scan, connection-freeze guard
   dev/               local E2E diagnostics
   hooks/             Git hooks

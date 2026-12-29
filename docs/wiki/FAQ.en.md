@@ -4,8 +4,8 @@
 
 ## Install / launch
 
-- **“Unidentified developer” on first launch**: currently published packages are not notarized yet. Open System Settings → Privacy & Security, scroll to the bottom, click “Open Anyway” and confirm with your password. See [Install](Install.en).
-- **“Can't be used with this version of macOS”**: macOS 26+ needs the main build; macOS 14/15 needs `Compat`. Very old 1.0.0 Compat builds must be updated manually once.
+- **“Unidentified developer” on first launch**: the official 2.1.1 release is Developer ID signed and notarized by Apple and should open normally. If it is still blocked (older package or a network blocking notarization checks), open System Settings → Privacy & Security, scroll to the bottom, click “Open Anyway” and confirm with your password. See [Install](Install.en).
+- **“Can't be used with this version of macOS”**: 2.1.1 ships one app supporting macOS 14+. There is no separate Compat build. Check that macOS is at least 14 and download the latest release; very old 1.0.0 Compat builds must be updated manually once.
 - **Config/credentials lost after update**: unlikely; check you're in the same macOS user and that `~/Library/Application Support/JLUGate` wasn't cleared. Import a saved config card if you have one.
 
 ## Account and login
@@ -30,7 +30,7 @@
 - **Icon missing or on the left**: it's menu-bar only; hold `⌘` and drag next to the clock. Remove some menu-bar icons if full.
 - **Launch at login didn't work**: app must be in `/Applications`; enable JLU Gate in System Settings → General → Login Items & Extensions → Open at Login; allow it if asked.
 - **Update failed / no new version**: click 「再查一次呗」 or 「再试一次」; use 「先只下载不安装」 for a manual package; make sure GitHub is reachable.
-- **Config left after uninstall**: use `Uninstall JLU Gate.command` from the downloaded package. Dragging the app alone leaves Application Support, logs and Keychain entries.
+- **Config left after uninstall**: use `Uninstall JLU Gate.command` from the downloaded DMG. The APP archive contains only the app, with no uninstaller. Dragging the app alone leaves Application Support, logs and Keychain entries.
 
 ## When reporting a bug
 

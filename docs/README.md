@@ -46,7 +46,7 @@
 
 ## 目录约定
 
-- `App/`：macOS App 的唯一源码；新版与旧版适配通过 `App/project.yml` / `App/Compat/project.yml` 分别配置
+- `App/`：macOS App 的唯一源码；`App/project.yml` 最低 macOS 14，26+ 在运行时自动启用 Liquid Glass
 - `Sources/`：`JLUGateCore`、`JLUGateNet` 与 `jlugate-probe`
 - `Tests/`：单元测试
 - `Tools/`：模拟网关、模拟门户与研究工具

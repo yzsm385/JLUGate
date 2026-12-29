@@ -6,7 +6,7 @@
 
 ## 环境
 
-- macOS 26+ 构建主包（需要用 macOS 26 SDK 编译 SwiftUI 新 API）；部署目标为 macOS 14
+- macOS 26+ SDK（编译 SwiftUI Liquid Glass API）；App 最低支持 macOS 14
 - Xcode / Swift 6 工具链
 - Python 3（GPA 工具与部分脚本）
 - 可选：`xcodegen`（生成 Xcode 工程）、Node.js（GPA 学号校验）
@@ -26,10 +26,8 @@ make dump-login       # 离线打印 342 字节登录包，人工核对偏移
 
 ```bash
 make build            # swift build
-make app-bundle       # → dist/JLU Gate.app（主包）
-make app-compat       # → dist/JLU Gate (Compat).app（macOS 14 兼容版）
-make package          # → dist/JLU Gate x.x.x.zip / .dmg（主包）
-make package-compat   # → dist/JLU Gate x.x.x (Compat).zip
+make app-bundle       # → dist/JLU Gate.app（macOS 14+ 单一 App）
+make package          # → APP 压缩包 + DMG
 ```
 
 ## 只读诊断 `jlugate-probe`
@@ -49,16 +47,15 @@ swift run jlugate-probe --speed         # 下载测速（直连 vs VPN）
 
 ```
 App/                 macOS App 的唯一源码与 XcodeGen 配置
-  Sources/           共享 App 源码（新版与兼容版同一份）
+  Sources/           唯一一份 App 源码（macOS 14+，26+ 自动 Liquid Glass）
   Resources/         图标与资源
-  project.yml        新版：macOS 26，Liquid Glass
-  Compat/project.yml 兼容版：macOS 14，JLUGATE_COMPAT 条件
+  project.yml        最低 macOS 14；26+ 用 Liquid Glass
 Sources/             JLUGateCore / JLUGateNet / jlugate-probe
 Tests/               Swift Testing 单元测试
 Tools/               模拟网关、模拟门户、研究工具
 scripts/
   app/               App 构建、图标生成
-  release/           分发包（ZIP / DMG）
+  release/           分发包（APP 压缩包 / DMG）
   quality/           隐私扫描、连接冻结检查
   dev/               本地联调诊断
   hooks/             Git 钩子

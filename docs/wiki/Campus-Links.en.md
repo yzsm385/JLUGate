@@ -20,7 +20,6 @@ Open from main-panel footer 「宝藏站点」.
 
 ## My College
 
-![Freshman user-migration tip](images/guide-migration-tip.png)
 
 - Enter a student ID (8 or 4 digits) or reuse the login account, click 「自动识别」, or search by college name / domain
 - Shows your college and official site; 「打开学院官网」 opens it

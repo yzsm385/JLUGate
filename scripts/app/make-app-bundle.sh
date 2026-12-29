@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 无开发者账号时的本地打包：把 SwiftPM 构建出来的可执行文件装成 .app，ad-hoc 签名。
+# 把 SwiftPM 构建出来的可执行文件装成 .app；默认 ad-hoc 签名，也可由环境变量指定正式签名。
+# 单一 App 支持 macOS 14 及以上：26+ 在菜单栏启用 Liquid Glass，旧系统自动用普通材质。
 #
 # 用法：./scripts/app/make-app-bundle.sh [--debug]
 # 产物：dist/JLU Gate.app（可直接 open，也可拖进 /Applications 试用）
@@ -50,11 +51,11 @@ for asset in "App/Resources/AppIcon.icns" "App/Resources/Assets.car"; do
     cp "$asset" "$APP/Contents/Resources/$(basename "$asset")"
 done
 
-# Liquid Glass 的系统外观按「链接的 SDK 版本」开关，不只按 minos。包部署目标为了
-# Compat 包压到了 14，SwiftPM 会把 LC_BUILD_VERSION.sdk 一起写成 14，AppKit 于是
-# 把新版 App 当"旧 SDK 构建"退回旧外观（实测：菜单栏面板变成不透明灰底，玻璃没了）。
-# 这里把 sdk 标回 26.0（与 1.0.0 的 platform 26 产物一致）；minos 仍是 14，
-# 低版本系统由 Info.plist 的 LSMinimumSystemVersion=26.0 挡住。
+# Liquid Glass 的系统外观按「链接的 SDK 版本」开关，不只按 minos。SwiftPM 的最低
+# 部署目标是 14，会把 LC_BUILD_VERSION.sdk 写成 14，AppKit 于是把 App 当"旧 SDK
+# 构建"退回旧外观（实测：菜单栏面板变成不透明灰底，玻璃没了）。
+# 这里把 sdk 标回 26.0；minos 仍是 14，macOS 14 / 15 由运行时 #available 自动退化为
+# 普通材质，macOS 26+ 才能走到玻璃路径。
 echo "==> stamp SDK 26（新版外观）"
 vtool -set-build-version macos 14.0 26.0 -replace \
     -output "$APP/Contents/MacOS/JLUGate.new" "$APP/Contents/MacOS/JLUGate"
@@ -74,7 +75,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key>     <string>APPL</string>
     <key>CFBundleShortVersionString</key><string>${VERSION}</string>
     <key>CFBundleVersion</key>         <string>BUILD_STAMP</string>
-    <key>LSMinimumSystemVersion</key>  <string>26.0</string>
+    <key>LSMinimumSystemVersion</key>  <string>14.0</string>
     <key>LSUIElement</key>             <true/>
     <key>NSHighResolutionCapable</key> <true/>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 yzsm385, MIT License</string>
@@ -143,10 +144,20 @@ BUILD_STAMP="$(date -u +%Y%m%d%H%M)"
     || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_STAMP" "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
-echo "==> ad-hoc sign"
-codesign --force --sign - "$APP"
+echo "==> sign"
+SIGN_IDENTITY="${JLUGATE_SIGN_IDENTITY:--}"
+SIGN_KEYCHAIN="${JLUGATE_SIGN_KEYCHAIN:-}"
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    codesign --force --sign - "$APP"
+else
+    sign_args=(--force --options runtime --timestamp --sign "$SIGN_IDENTITY")
+    if [ -n "$SIGN_KEYCHAIN" ]; then
+        sign_args+=(--keychain "$SIGN_KEYCHAIN")
+    fi
+    codesign "${sign_args[@]}" "$APP"
+fi
 
 echo "==> verify（签名必须有效，否则 Gatekeeper 会报"已损坏"）"
 codesign --verify --strict --verbose=2 "$APP"
-codesign -dv "$APP" 2>&1 | grep -E "Identifier|Signature" || true
+codesign -dv "$APP" 2>&1 | grep -E "Identifier|Signature|Authority|TeamIdentifier" || true
 echo "OK -> $APP (build $BUILD_STAMP)"

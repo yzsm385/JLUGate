@@ -67,7 +67,7 @@ final class AppModel {
         case failed(String)
     }
     var updateStatus: UpdateStatus = .idle
-    private var updateChecker = UpdateChecker(wantsCompatAsset: BuildInfo.isCompatBuild)
+    private var updateChecker = UpdateChecker()
 
     /// 正在下载/解压/准备替换（这时别再点「更新」）
     var updateInstalling: Bool {
