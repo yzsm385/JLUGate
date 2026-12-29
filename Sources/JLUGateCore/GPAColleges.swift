@@ -35,7 +35,8 @@ public struct GPACollegeMatch: Sendable, Equatable {
 ///
 /// 规则与网页端 `gpa/assets/landing-*.js` 的 `parseAccount` 保持一致：
 /// - 学号是「代码 + 2 位入学年份 + 班号 + 序号」，代码在最前面，按最长匹配；
-/// - 邮箱前缀是「姓名拼音 + 代码 + 2 位年份」，代码前必须是字母；
+/// - 本科邮箱前缀是「姓名拼音 + 代码 + 2 位年份」，代码前必须是字母；
+/// - 研究生 / 博士邮箱前缀是「姓名拼音 + 2 位入学年份」，认得出年级但不猜学院；
 /// - 4 位纯数字只当年级（后两位），不猜学院；
 /// - 认不出就返回 nil，绝不瞎猜。
 public enum GPACollegeDirectory {
@@ -173,6 +174,16 @@ public enum GPACollegeDirectory {
                 from = s.index(after: range.lowerBound)
             }
         }
+
+        // 研究生 / 博士：姓名拼音 + 2 位入学年份，不包含学院代码。
+        // 只取年级，学院留给用户手动选，不把前两位误认成学院代码。
+        if let lastTwo = s.suffix(2).nilIfEmpty,
+           lastTwo.count == 2,
+           lastTwo.allSatisfy(\.isNumber),
+           s.dropLast(2).allSatisfy({ $0.isASCII && $0.isLetter }),
+           let year = year(from: lastTwo) {
+            return GPACollegeMatch(college: nil, code: nil, year: year)
+        }
         return nil
     }
 
@@ -204,6 +215,10 @@ public enum GPACollegeDirectory {
         }
         return 2000 + yy
     }
+}
+
+private extension Substring {
+    var nilIfEmpty: Substring? { isEmpty ? nil : self }
 }
 
 /// GPA 网页深链。

@@ -29,11 +29,26 @@ struct AccountFormatTests {
         #expect(analysis.isLikelyValid)
     }
 
+    @Test("研究生 / 博士账号：姓名拼音 + 2 位入学年份")
+    func graduateAccount() {
+        let master = AccountFormat.analyze("zhangcyy23@mails.jlu.edu.cn")
+        #expect(master.normalized == "zhangcyy23")
+        #expect(master.kind == .graduate(enrollmentYear: "23"))
+        #expect(master.isLikelyValid)
+        #expect(master.hint == Copy.f("B217", "23"))
+
+        let doctoral = AccountFormat.analyze("  ZhangWS24@MAILS.JLU.EDU.CN ")
+        #expect(doctoral.normalized == "zhangws24")
+        #expect(doctoral.kind == .graduate(enrollmentYear: "24"))
+        #expect(doctoral.isLikelyValid)
+    }
+
     @Test("纯数字（手机号/旧学号）不算有效账号")
     func numericIsNotAnAccount() {
         let analysis = AccountFormat.analyze("20230001")
         #expect(analysis.kind == .unrecognized)
         #expect(analysis.hint.contains("学生账号"))
+        #expect(AccountFormat.analyze("2023").kind == .unrecognized)
     }
 
     @Test("数字位数不对 / 含符号 都给出针对性提示")

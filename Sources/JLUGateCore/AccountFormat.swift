@@ -3,16 +3,19 @@ import Foundation
 /// JLU 账号格式（用于向导里的实时指引）。
 ///
 /// 账号就是学校邮箱 `@mails.jlu.edu.cn` 前面那一段：
-/// - **学生**：姓全拼 + 名各字首字母 + 4 位数字（前 2 位专业代码、后 2 位入学年份），
+/// - **本科生**：姓全拼 + 名各字首字母 + 4 位数字（前 2 位专业代码、后 2 位入学年份），
 ///   例如 `zhangcyy2122`（计算机专业 22 年入学）；
+/// - **研究生 / 博士**：姓名拼音 + 2 位入学年份，例如 `zhangcyy23`；
 /// - **教师**：姓名全拼，例如 `zhangshanwu`；**同名**时学校会加后缀，不遵循此规则。
 /// 密码就是邮箱密码。
 public enum AccountFormat {
     public static let mailDomain = "mails.jlu.edu.cn"
 
     public enum Kind: Sendable, Equatable {
-        /// 学生：带 4 位数字后缀（专业代码 2 位 + 入学年份 2 位）
+        /// 本科生：带 4 位数字后缀（专业代码 2 位 + 入学年份 2 位）
         case student(professionalCode: String, enrollmentYear: String)
+        /// 研究生 / 博士：姓名拼音 + 2 位入学年份
+        case graduate(enrollmentYear: String)
         /// 教师（或同名变体）：纯字母
         case teacherOrVariant
         /// 认不出格式（例如手机号、纯数字学号）
@@ -55,18 +58,35 @@ public enum AccountFormat {
             return Analysis(normalized: normalized, kind: .teacherOrVariant,
                             hint: Copy.t("B213"))
         }
-        let digits = normalized[firstDigit...]
-        guard digits.count == 4, digits.allSatisfy(\.isNumber) else {
+        let letters = normalized[..<firstDigit]
+        guard !letters.isEmpty, letters.allSatisfy({ $0.isASCII && $0.isLetter }) else {
             return Analysis(normalized: normalized, kind: .unrecognized,
                             hint: Copy.t("B214"))
         }
-        let codes = Array(digits)
-        let professional = String(codes[0...1])
-        let year = String(codes[2...3])
-        return Analysis(
-            normalized: normalized,
-            kind: .student(professionalCode: professional, enrollmentYear: year),
-            hint: Copy.f("B215", professional, year))
+        let digits = normalized[firstDigit...]
+        guard digits.allSatisfy(\.isNumber) else {
+            return Analysis(normalized: normalized, kind: .unrecognized,
+                            hint: Copy.t("B214"))
+        }
+        switch digits.count {
+        case 4:
+            let codes = Array(digits)
+            let professional = String(codes[0...1])
+            let year = String(codes[2...3])
+            return Analysis(
+                normalized: normalized,
+                kind: .student(professionalCode: professional, enrollmentYear: year),
+                hint: Copy.f("B215", professional, year))
+        case 2:
+            let year = String(digits)
+            return Analysis(
+                normalized: normalized,
+                kind: .graduate(enrollmentYear: year),
+                hint: Copy.f("B217", year))
+        default:
+            return Analysis(normalized: normalized, kind: .unrecognized,
+                            hint: Copy.t("B214"))
+        }
     }
 
     /// 向导里展示的格式说明（一段话，可直接给用户看）。

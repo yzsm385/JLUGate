@@ -57,6 +57,19 @@ struct GPACollegeTests {
         #expect(GPACollegeDirectory.match("") == nil)
     }
 
+    @Test("研究生 / 博士账号：2 位入学年份，只认年级不猜学院")
+    func graduateAccounts() {
+        let master = GPACollegeDirectory.match("zhangcyy23")
+        #expect(master?.college == nil)
+        #expect(master?.code == nil)
+        #expect(master?.year == 2023)
+
+        let doctoral = GPACollegeDirectory.match("zhangws24@mails.jlu.edu.cn")
+        #expect(doctoral?.college == nil)
+        #expect(doctoral?.code == nil)
+        #expect(doctoral?.year == 2024)
+    }
+
     @Test("去掉邮箱后缀和空格 / 连字符")
     func normalization() {
         #expect(GPACollegeDirectory.match(" 55230123 ")?.code == "55")

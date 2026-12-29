@@ -310,7 +310,7 @@
     if (!sid || !sid.entries) return null;
     var codes2 = Array.from(new Set(sid.entries.map(function (e) { return String(e.code).toLowerCase(); })))
       .sort(function (a, b) { return b.length - a.length || a.localeCompare(b); });
-    // 邮箱前缀：姓名拼音 + 学院代码 + 入学年份（+班号/序号）。
+    // 本科邮箱前缀：姓名拼音 + 学院代码 + 入学年份（+班号/序号）。
     // 代码必须在字母后面（不能藏在年份/班号数字里），且余下只能是 2 位年份或 6 位完整学号后缀。
     for (var j = 0; j < codes2.length; j++) {
       var code = codes2[j];
@@ -326,14 +326,20 @@
         idx = s.indexOf(code, idx + 1);
       }
     }
+
+    // 研究生 / 博士：姓名拼音 + 2 位入学年份，没有学院代码，只认年级。
+    if (/^[a-z]+[0-9]{2}$/.test(s)) {
+      var yg = yearFrom(s.slice(-2));
+      if (yg) return { code: null, year: yg, input: s };
+    }
     return null;
   }
 
   function detect() {
     var p = parseAccount(accountInput ? accountInput.value : "");
     if (!p) {
-      say("没识别出「院系代码 + 入学年份」。可输入 <b>zhangsw2124</b>（21 + 24）、8 位学号 21240123，" +
-        "或 4 位 <b>2124</b>（后两位=2024 级）；也可以在下方「年级」里手选。");
+      say("没识别出「院系代码 + 入学年份」。可输入 <b>zhangsw2124</b>（21 + 24）、8 位学号 21240123、" +
+        "4 位 <b>2124</b>，或研究生 / 博士账号 <b>zhangws23</b>（只识别年级）；也可以在下方「年级」里手选。");
       return;
     }
     applyParsed(p);
@@ -349,10 +355,10 @@
     syncYearSel();
     detectedLabel = p.code
       ? "识别到：" + p.code + " · " + desiredYear + " 级"
-      : "从 4 位学号后两位识别：" + desiredYear + " 级（学院需手动选）";
+      : "识别到入学年份：" + desiredYear + " 级（学院需手动选）";
 
     if (!p.code) {
-      say(detectedLabel + "<br>学院没认出来（4 位只含年级），请在上方选学院/专业；方案已按 " + desiredYear + " 级匹配。");
+      say(detectedLabel + "<br>学院没认出来（只有入学年份），请在上方选学院/专业；方案已按 " + desiredYear + " 级匹配。");
       fillMajors();
       return;
     }
@@ -545,8 +551,8 @@
     } else if (parsed) {
       applyParsed(parsed);
     } else if (sidHint || accountHint) {
-      say("没识别出「院系代码 + 入学年份」。可输入 <b>zhangsw2124</b>（21 + 24）、8 位学号 21240123，" +
-        "或 4 位 <b>2124</b>（后两位=2024 级）；也可以在下方「年级」里手选。");
+      say("没识别出「院系代码 + 入学年份」。可输入 <b>zhangsw2124</b>（21 + 24）、8 位学号 21240123、" +
+        "4 位 <b>2124</b>，或研究生 / 博士账号 <b>zhangws23</b>（只识别年级）；也可以在下方「年级」里手选。");
     } else {
       fillMajors();
       say("已按链接里的 " + (desiredYear || "") + " 级预填；请选择学院和专业。");

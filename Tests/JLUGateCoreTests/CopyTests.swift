@@ -16,11 +16,11 @@ struct CopyTests {
         #expect(Copy.resolveLanguage(preferred: ["zh-Hans-CN", "en-US"]) == .zhHans)
     }
 
-    @Test("三种语言都收齐了全部 789 条")
+    @Test("三种语言都收齐了全部 790 条")
     func fullTables() {
-        #expect(Copy.entryCount(.zhHans) == 789)
-        #expect(Copy.entryCount(.zhHant) == 789)
-        #expect(Copy.entryCount(.en) == 789)
+        #expect(Copy.entryCount(.zhHans) == 790)
+        #expect(Copy.entryCount(.zhHant) == 790)
+        #expect(Copy.entryCount(.en) == 790)
     }
 
     @Test("设置里选的界面语言能覆盖环境变量和系统语言")
